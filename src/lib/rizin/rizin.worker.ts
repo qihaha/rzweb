@@ -109,22 +109,22 @@ function createModuleConfig(): Record<string, unknown> {
     },
     onRuntimeInitialized: () => {
       session = new RizinSession(ctx.Module as RizinModule, emit);
-      notifyProgress('ready', 100, 'Rizin ready');
+      notifyProgress('ready', 100, 'Analysis engine ready');
       emit({ event: 'ready' });
     },
     onAbort: (msg: string) => {
-      notifyProgress('error', 0, `Rizin module aborted: ${msg}`);
+      notifyProgress('error', 0, `Analysis module aborted: ${msg}`);
     },
   };
 }
 
 function init(): void {
   if (ctx.Module) return;
-  notifyProgress('initializing', 5, 'Loading Rizin module...');
+  notifyProgress('initializing', 5, 'Loading analysis module...');
   ctx.Module = createModuleConfig();
-  notifyProgress('downloading', 20, 'Downloading Rizin...');
+  notifyProgress('downloading', 20, 'Downloading analysis engine...');
   void loadRuntime()
-    .then(() => notifyProgress('processing', 50, 'Initializing Rizin...'))
+    .then(() => notifyProgress('processing', 50, 'Initializing analysis engine...'))
     .catch((error) => {
       notifyProgress('error', 0, `Failed to load rizin.js: ${error instanceof Error ? error.message : String(error)}`);
     });
@@ -218,7 +218,7 @@ async function dispatch(active: RizinSession, request: RizinRequest): Promise<Ri
 
 async function handleRequest(request: RizinRequest): Promise<void> {
   if (!session) {
-    post({ id: request.id, ok: false, error: 'Rizin session is not ready' });
+    post({ id: request.id, ok: false, error: 'Analysis session is not ready' });
     return;
   }
 

@@ -640,7 +640,7 @@ export class RizinSession {
         severity: 'warning',
         code: 'native-session-unavailable',
         message: 'Persistent native session is unavailable. Falling back to compatibility mode.',
-        detail: 'Disassembly and graph views still work, but switching functions will stay slower until the rzweb session API opens successfully.',
+        detail: 'Disassembly and graph views still work, but switching functions will stay slower until the native session API opens successfully.',
       });
       return false;
     }
@@ -703,7 +703,7 @@ export class RizinSession {
         severity: 'warning',
         code: 'apply-project-failed',
         message: 'Could not apply the saved project onto the open binary.',
-        detail: this.getNativeLastError() || 'rzweb_apply_project returned failure.',
+        detail: this.getNativeLastError() || 'The native project apply call returned failure.',
       });
       return false;
     }
@@ -711,8 +711,8 @@ export class RizinSession {
     this.emitNotice({
       severity: 'info',
       code: 'apply-project-unavailable',
-      message: 'This WASM build cannot apply a project onto an open file (Poo). Using path-based load instead.',
-      detail: 'Rebuild rzwasi with rzweb_apply_project and point VITE_WASM_BASE_URL at that dist.',
+      message: 'This build cannot apply a project onto an open file. Using path-based load instead.',
+      detail: 'Use a runtime build that supports applying projects, then try again.',
     });
     const loaded = this.nativeApi.loadProject(this.nativeSessionId, this.projectPath, 1);
     if (loaded) {
@@ -736,12 +736,12 @@ export class RizinSession {
 
   async exportProject(): Promise<Uint8Array> {
     if (!this._isOpen || !this.file) {
-      throw new Error('Open a binary before saving a Rizin project.');
+      throw new Error('Open a binary before saving a project.');
     }
 
     const data = await this.persistNativeProject();
     if (!data || data.byteLength === 0) {
-      throw new Error(this.getNativeLastError() || 'Rizin did not produce project data for this binary.');
+      throw new Error(this.getNativeLastError() || 'The analysis engine did not produce project data for this binary.');
     }
     // Wrap the rzdb together with the binary so the saved file reopens cold. A
     // bare rzdb only stores the binary's path, not its bytes.
@@ -753,7 +753,7 @@ export class RizinSession {
       throw new Error('The selected project file is empty.');
     }
 
-    // Self-contained RzWeb bundle: cold-open the embedded binary and restore the
+    // Self-contained project bundle: cold-open the embedded binary and restore the
     // project in one step, regardless of what (if anything) is currently open.
     const bundle = decodeProjectBundle(projectData);
     if (bundle) {
@@ -764,11 +764,11 @@ export class RizinSession {
     // Raw Rizin .rzdb: it references the binary by path, so the matching binary
     // must already be open for the project to resolve.
     if (!this._isOpen || !this.file) {
-      throw new Error('Open the matching binary first, then load this raw Rizin project, or load a project saved from RzWeb.');
+      throw new Error('Open the matching binary first, then load this project, or open a self-contained project file.');
     }
 
     if (!this.restoreNativeProject(projectData)) {
-      throw new Error(this.getNativeLastError() || 'Rizin could not load this project into the current binary.');
+      throw new Error(this.getNativeLastError() || 'The analysis engine could not load this project into the current binary.');
     }
 
     this.analysisCompleted = true;

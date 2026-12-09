@@ -534,11 +534,11 @@ export const RizinTerminal = forwardRef<RizinTerminalRef, RizinTerminalProps>(
         searchAddonRef.current = searchAddon;
 
         term.writeln('\x1b[1;36m============================================================\x1b[0m');
-        term.writeln('\x1b[1;36m|\x1b[0m          \x1b[1;37mRzWeb - Rizin Web Interface\x1b[0m                      \x1b[1;36m|\x1b[0m');
-        term.writeln('\x1b[1;36m|\x1b[0m          Browser-based reverse engineering                \x1b[1;36m|\x1b[0m');
+        term.writeln('\x1b[1;36m|\x1b[0m                     \x1b[1;37mBinary Analysis\x1b[0m                      \x1b[1;36m|\x1b[0m');
+        term.writeln('\x1b[1;36m|\x1b[0m              Browser-based binary analysis               \x1b[1;36m|\x1b[0m');
         term.writeln('\x1b[1;36m============================================================\x1b[0m');
         term.writeln('');
-        term.writeln('\x1b[33mWaiting for Rizin...\x1b[0m');
+        term.writeln('\x1b[33mStarting analysis engine...\x1b[0m');
 
         onReady?.();
 
@@ -594,7 +594,7 @@ export const RizinTerminal = forwardRef<RizinTerminalRef, RizinTerminalProps>(
       if (connectedRef.current === rizin) return;
       connectedRef.current = rizin;
 
-      term.writeln('\x1b[32mConnected to Rizin!\x1b[0m');
+      term.writeln('\x1b[32mAnalysis engine connected.\x1b[0m');
       term.writeln(`\x1b[90mFile: ${rizin.currentFile?.name || 'unknown'}\x1b[0m`);
 
       const analysis = rizin.analysis;

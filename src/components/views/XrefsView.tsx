@@ -57,7 +57,7 @@ export function XrefsView({ rizin, address, onSeek, className }: XrefsViewProps)
           to: [],
           from: [],
           source: 'empty',
-          error: 'Failed to load cross-references from Rizin.',
+          error: 'Failed to load cross-references.',
         });
       })
       .finally(() => {

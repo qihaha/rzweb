@@ -1,4 +1,4 @@
-// Self-contained RzWeb project bundle. A Rizin `.rzdb` only references the
+// Self-contained project bundle. A `.rzdb` project only references the
 // binary's path, not its bytes, so a bare `.rzdb` cannot be reopened cold in
 // the browser. We wrap the binary with the rzdb so loading a saved project is a
 // single cold action.

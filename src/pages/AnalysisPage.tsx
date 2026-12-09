@@ -307,12 +307,12 @@ export default function AnalysisPage() {
         if (failed) {
           void failed.instance.close().finally(() => destroyRizinWorker(failed.worker));
         }
-        console.error('Failed to load Rizin:', error);
+        console.error('Failed to load analysis engine:', error);
         if (!cancelled) {
           setError(String(error));
           setLoadPhase('error');
           setLoading(false);
-          toast.error(`Failed to load Rizin: ${error}`);
+          toast.error(`Failed to load analysis engine: ${error}`);
         }
         return;
       }
@@ -486,7 +486,7 @@ export default function AnalysisPage() {
       const blob = new Blob([buffer], { type: 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      const baseName = currentFile.name.replace(/[\\/:*?"<>|]+/g, '_') || 'rzweb-project';
+      const baseName = currentFile.name.replace(/[\\/:*?"<>|]+/g, '_') || 'project';
       link.href = url;
       link.download = `${baseName}.rzdb`;
       document.body.appendChild(link);
@@ -557,7 +557,7 @@ export default function AnalysisPage() {
     try {
       const bytes = new Uint8Array(await projectFile.arrayBuffer());
 
-      // Self-contained RzWeb bundle: swap in the embedded binary + project and
+      // Self-contained project bundle: swap in the embedded binary + project and
       // let the open effect re-run a full cold restore (keeps currentFile in
       // sync, works even when the open binary differs from the project's).
       const bundle = decodeProjectBundle(bytes);
@@ -584,7 +584,7 @@ export default function AnalysisPage() {
 
       // Rizin .rzdb: load it into the currently-open matching binary.
       if (!activeInstance) {
-        toast.error('Open a binary before loading a raw Rizin project.');
+        toast.error('Open a binary before loading this project.');
         return;
       }
       await activeInstance.importProject(bytes);
@@ -746,7 +746,7 @@ export default function AnalysisPage() {
           <TerminalIcon className="h-16 w-16 animate-pulse text-primary" />
         </div>
         <h2 className="mb-2 text-2xl font-semibold text-foreground">
-          {loadPhase === 'downloading' ? 'Loading Rizin' : 'Opening binary'}
+          {loadPhase === 'downloading' ? 'Loading analysis engine' : 'Opening binary'}
         </h2>
         <p className="mb-6 max-w-md text-center text-muted-foreground">
           Analysis starts after this page opens. That worker stays busy until it finishes.
@@ -803,7 +803,7 @@ export default function AnalysisPage() {
             </Button>
             <div className="hidden items-center gap-2 sm:flex">
               <TerminalIcon className="h-5 w-5 text-primary" />
-              <span className="text-sm font-bold tracking-tight text-foreground">RzWeb</span>
+              <span className="text-sm font-bold tracking-tight text-foreground">Binary Analysis</span>
             </div>
             <TerminalIcon className="h-5 w-5 text-primary sm:hidden" />
           </div>
@@ -1071,8 +1071,7 @@ export default function AnalysisPage() {
       </div>
 
       <footer className="shrink-0 border-t border-border bg-card px-2 py-1.5 text-[10px] text-muted-foreground sm:px-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <div className="flex items-center gap-1.5">
             <div className={cn("h-2 w-2 rounded-full", activeInstance ? "bg-green-500" : "bg-muted")} />
             {activeInstance ? "Ready" : "Loading"}
@@ -1080,8 +1079,6 @@ export default function AnalysisPage() {
           <div className="tabular-nums">0x{currentAddress.toString(16).padStart(8, '0')}</div>
           {selectedFunction && <div className="text-primary">{selectedFunction}</div>}
           {job?.status === 'analyzing' && <div className="text-amber-500">{job.phase}</div>}
-          </div>
-          <div>RzWeb</div>
         </div>
       </footer>
 

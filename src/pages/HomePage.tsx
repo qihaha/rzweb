@@ -17,7 +17,7 @@ import {
   listContextsForHash,
   type RzwebContext,
 } from '@/lib/rizin';
-import { Github, Moon, Sun, Terminal, Cpu, Lock, Code2, FolderOpen, Trash2, Download, AlertTriangle } from 'lucide-react';
+import { Moon, Sun, Terminal, FolderOpen, Trash2, Download, AlertTriangle } from 'lucide-react';
 import { useTheme } from '@/providers';
 
 interface PendingLaunch {
@@ -117,7 +117,7 @@ export default function HomePage() {
       const bytes = new Uint8Array(await projectFile.arrayBuffer());
       const bundle = decodeProjectBundle(bytes);
       if (!bundle) {
-        toast.error('A raw Rizin project needs its binary. Open the binary first, then load the project from the workspace.');
+        toast.error('This project file needs its binary. Open the binary first, then load the project.');
         return;
       }
       const ctx = await createContext({
@@ -279,7 +279,7 @@ export default function HomePage() {
       <header className="flex h-12 items-center justify-between border-b border-border bg-card px-4 sm:px-6">
         <div className="flex items-center gap-3">
           <Terminal className="h-5 w-5 text-primary" />
-          <span className="font-mono font-bold text-primary">RzWeb</span>
+          <span className="font-mono font-bold text-primary">Binary Analysis</span>
           <span className="text-[10px] font-mono text-muted-foreground">v{rizinVersion}</span>
         </div>
         <div className="flex items-center gap-1">
@@ -291,37 +291,11 @@ export default function HomePage() {
           >
             {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
-          <Button variant="ghost" size="icon" asChild>
-            <a href="https://github.com/IndAlok/rzweb" target="_blank" rel="noopener noreferrer">
-              <Github className="h-4 w-4" />
-            </a>
-          </Button>
         </div>
       </header>
 
       <main className="flex flex-1 items-center justify-center p-3 sm:p-6">
         <div className="w-full max-w-2xl">
-          <div className="mb-6 text-center sm:mb-8">
-            <div className="overflow-x-auto">
-              <pre
-                aria-label="RzWeb"
-                className="inline-block min-w-max text-[9px] leading-none text-primary sm:text-sm font-mono"
-              >
-{` ____         __        __         _     
-|  _ \\   ____ \\ \\      / /   ___  | |__  
-| |_) | |_  /  \\ \\ /\\ / /   / _ \\ | '_ \\ 
-|  _ <   / /    \\ V  V /   |  __/ | |_) |
-|_| \\_\\ /___|    \\_/\\_/     \\___| |_.__/`}
-              </pre>
-            </div>
-            <p className="mt-4 text-sm font-mono text-foreground/80">
-              Browser-Based Reverse Engineering
-            </p>
-            <p className="mx-auto mt-2 max-w-md text-xs font-mono text-muted-foreground">
-              Analyze binaries in your browser. Files stay on this device unless you use hosted MCP.
-            </p>
-          </div>
-
           <div className="rounded-lg border border-border bg-card p-4 sm:p-6">
             {isUrlLoading && (
               <div className="mb-4 flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
@@ -394,7 +368,7 @@ export default function HomePage() {
                   className="hidden"
                   onChange={handleProjectFileSelected}
                 />
-                <Button variant="outline" onClick={handleOpenProjectClick} title="Open a saved RzWeb project">
+                <Button variant="outline" onClick={handleOpenProjectClick} title="Open a saved project">
                   <FolderOpen className="mr-1.5 h-4 w-4" />
                   Open Project
                 </Button>
@@ -406,21 +380,6 @@ export default function HomePage() {
                   Analyze
                 </Button>
               </div>
-            </div>
-          </div>
-
-          <div className="mt-4 grid grid-cols-1 gap-2 sm:mt-6 sm:grid-cols-3 sm:gap-4">
-            <div className="flex items-center justify-center gap-2 rounded border border-border/50 bg-card/40 px-3 py-2 text-xs font-mono text-muted-foreground sm:justify-start sm:border-0 sm:bg-transparent sm:px-0 sm:py-0">
-              <Cpu className="h-4 w-4 text-primary" />
-              <span>WASM Powered</span>
-            </div>
-            <div className="flex items-center justify-center gap-2 rounded border border-border/50 bg-card/40 px-3 py-2 text-xs font-mono text-muted-foreground sm:justify-start sm:border-0 sm:bg-transparent sm:px-0 sm:py-0">
-              <Lock className="h-4 w-4 text-primary" />
-              <span>Local by default</span>
-            </div>
-            <div className="flex items-center justify-center gap-2 rounded border border-border/50 bg-card/40 px-3 py-2 text-xs font-mono text-muted-foreground sm:justify-start sm:border-0 sm:bg-transparent sm:px-0 sm:py-0">
-              <Code2 className="h-4 w-4 text-primary" />
-              <span>Full CLI Access</span>
             </div>
           </div>
 
@@ -484,24 +443,6 @@ export default function HomePage() {
           )}
         </div>
       </main>
-
-      <footer className="border-t border-border bg-card px-4 py-3 sm:px-6">
-        <div className="flex items-center justify-center gap-4 text-[10px] font-mono text-muted-foreground">
-          <span>
-            by{' '}
-            <a href="https://github.com/IndAlok" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-              IndAlok
-            </a>
-          </span>
-          <span className="text-border">|</span>
-          <span>
-            powered by{' '}
-            <a href="https://rizin.re" target="_blank" rel="noopener noreferrer" className="hover:text-primary">
-              Rizin
-            </a>
-          </span>
-        </div>
-      </footer>
     </div>
   );
 }

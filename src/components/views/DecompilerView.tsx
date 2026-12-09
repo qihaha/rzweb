@@ -109,7 +109,7 @@ export function DecompilerView({ rizin, address, functionName, className }: Deco
           <span
             title={
               engine === 'pseudo'
-                ? 'Stock WASM has no jsdec or rz-ghidra. This is Rizin pdf with asm.pseudo.'
+                ? 'This build has no native decompiler plugin. Showing disassembly with pseudo-code annotations.'
                 : `Decompiler command: ${engine}`
             }
             className="rounded border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground"

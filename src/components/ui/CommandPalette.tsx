@@ -163,7 +163,7 @@ export function CommandPalette({ functions = [], strings = [], onSeek, onSelectF
             {!hasAny && <div className="py-6 text-center text-sm text-muted-foreground">No results found.</div>}
 
             {isCommand && commandText && onRunCommand && (
-              <Command.Group heading="Rizin" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+              <Command.Group heading="Commands" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                 <CommandItem value="run-command" onSelect={runCommand}>
                   <ChevronRight className="mr-2 h-4 w-4 text-primary" />
                   <span className="font-mono">{commandText}</span>

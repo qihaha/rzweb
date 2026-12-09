@@ -231,7 +231,7 @@ export function ScriptsView({ rizin, className }: ScriptsViewProps) {
             className="h-6 max-w-[180px] text-[11px]"
           />
           <span className="rounded bg-secondary px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-secondary-foreground">
-            {language === 'js' ? 'JavaScript' : 'Rizin'}
+            {language === 'js' ? 'JavaScript' : 'Commands'}
           </span>
           <div className="flex-1" />
           <input ref={uploadRef} type="file" accept=".rz,.js,text/plain" className="hidden" onChange={handleUpload} />

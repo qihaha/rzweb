@@ -272,7 +272,7 @@ export class RizinInstance {
 
   private send<M extends RizinMethod>(request: Extract<RizinRequest, { method: M }>): Promise<RizinResultMap[M]> {
     if (this.disposed) {
-      return Promise.reject(new Error('Rizin instance has been disposed'));
+      return Promise.reject(new Error('Analysis session has been disposed'));
     }
     return new Promise<RizinResultMap[M]>((resolve, reject) => {
       this.pending.set(request.id, {
@@ -337,7 +337,7 @@ export class RizinInstance {
     if (this.disposed) return;
     this.disposed = true;
     this.worker.removeEventListener('message', this.listener);
-    this.pending.forEach(entry => entry.reject(new Error('Rizin instance has been disposed')));
+    this.pending.forEach(entry => entry.reject(new Error('Analysis session has been disposed')));
     this.pending.clear();
     this.noticeCallbacks = [];
     this.analysisCallbacks = [];
