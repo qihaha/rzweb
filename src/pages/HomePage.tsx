@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, useRef, type ChangeEvent } from 'reac
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useFileStore, useSettingsStore } from '@/stores';
-import { Button, Spinner } from '@/components/ui';
+import { Button, Spinner, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui';
 import { FileDropZone } from '@/components/file';
 import { formatSize } from '@/lib/utils/format';
 import { getRizinVersion } from '@/lib/utils/version';
@@ -41,6 +41,8 @@ export default function HomePage() {
   const [rizinVersion, setRizinVersion] = useState('...');
   const [contexts, setContexts] = useState<RzwebContext[]>([]);
   const [pendingLaunch, setPendingLaunch] = useState<PendingLaunch | null>(null);
+  const [contextToDelete, setContextToDelete] = useState<{ id: string; name: string } | null>(null);
+  const [deletingContext, setDeletingContext] = useState(false);
   const [isUrlLoading, setIsUrlLoading] = useState(false);
   const [urlLoadError, setUrlLoadError] = useState<string | null>(null);
   const projectInputRef = useRef<HTMLInputElement>(null);
@@ -260,17 +262,20 @@ export default function HomePage() {
     }
   }, [analysisDepth, launchContext, pendingLaunch]);
 
-  const handleDeleteContext = useCallback(async (id: string) => {
-    if (!window.confirm('Delete this context and its snapshots? The binary stays if another context still uses it.')) {
-      return;
-    }
+  const handleDeleteContext = useCallback(async () => {
+    if (!contextToDelete) return;
+    setDeletingContext(true);
     try {
-      await deleteContext(id);
+      await deleteContext(contextToDelete.id);
+      setContextToDelete(null);
       refreshLibrary();
+      toast.success('Context deleted');
     } catch {
       toast.error('Unable to delete that context.');
+    } finally {
+      setDeletingContext(false);
     }
-  }, [refreshLibrary]);
+  }, [contextToDelete, refreshLibrary]);
 
   const formatHash = useCallback((hash: string) => `${hash.slice(0, 12)}...${hash.slice(-6)}`, []);
 
@@ -415,7 +420,7 @@ export default function HomePage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => void handleDeleteContext(ctx.id)}
+                        onClick={() => setContextToDelete({ id: ctx.id, name: ctx.name })}
                         className="shrink-0 rounded p-1 text-muted-foreground hover:text-destructive"
                         title="Delete context"
                       >
@@ -443,6 +448,30 @@ export default function HomePage() {
           )}
         </div>
       </main>
+
+      <Dialog
+        open={contextToDelete !== null}
+        onOpenChange={(open) => {
+          if (!open && !deletingContext) setContextToDelete(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete context?</DialogTitle>
+            <DialogDescription>
+              {contextToDelete?.name} and its snapshots will be removed. The binary stays if another context still uses it.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setContextToDelete(null)} disabled={deletingContext}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={() => void handleDeleteContext()} loading={deletingContext}>
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
