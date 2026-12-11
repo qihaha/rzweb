@@ -21,14 +21,14 @@ function resolveThemeId(theme: Theme): ThemeId {
 
 export function ThemeProvider({
   children,
-  defaultTheme = 'rizin-dark',
+  defaultTheme = 'rizin-light',
 }: {
   children: ReactNode;
   defaultTheme?: Theme;
 }) {
   const { theme, setTheme } = useSettingsStore();
-  const [resolvedThemeId, setResolvedThemeId] = useState<ThemeId>(DEFAULT_DARK_THEME);
-  const [resolvedTheme, setResolvedTheme] = useState<Appearance>('dark');
+  const [resolvedThemeId, setResolvedThemeId] = useState<ThemeId>(DEFAULT_LIGHT_THEME);
+  const [resolvedTheme, setResolvedTheme] = useState<Appearance>('light');
 
   useEffect(() => {
     const root = document.documentElement;
@@ -38,6 +38,7 @@ export function ThemeProvider({
       const meta = getThemeMeta(id);
       root.dataset.theme = id;
       root.classList.toggle('dark', meta.appearance === 'dark');
+      root.style.colorScheme = meta.appearance;
       setResolvedThemeId(id);
       setResolvedTheme(meta.appearance);
     };

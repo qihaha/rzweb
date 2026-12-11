@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 @layer base {
-  /* Default tokens (Rizin Dark). A concrete theme is applied via data-theme. */
+  /* Fallback tokens. The default light theme and other themes are applied via data-theme. */
   :root {
     --radius: 0.5rem;
 

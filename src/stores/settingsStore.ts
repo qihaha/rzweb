@@ -36,7 +36,7 @@ interface SettingsState {
 }
 
 const defaultSettings = {
-  theme: 'rizin-dark' as Theme,
+  theme: 'rizin-light' as Theme,
   terminalFontSize: 14,
   terminalScrollback: 10000,
   terminalCursorBlink: true,

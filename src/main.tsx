@@ -37,7 +37,7 @@ if (!container) throw new Error('Root element not found');
 createRoot(container).render(
   <ErrorBoundary FallbackComponent={ErrorFallback}>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="rizin-dark">
+      <ThemeProvider defaultTheme="rizin-light">
         <TooltipProvider>
           <ToastProvider>
             <RouterProvider router={router} />

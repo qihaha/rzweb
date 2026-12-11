@@ -37,5 +37,5 @@ export function isThemeId(value: string): value is ThemeId {
 }
 
 export function getThemeMeta(id: ThemeId): ThemeMeta {
-  return THEME_MAP.get(id) ?? THEME_MAP.get(DEFAULT_DARK_THEME)!;
+  return THEME_MAP.get(id) ?? THEME_MAP.get(DEFAULT_LIGHT_THEME)!;
 }
