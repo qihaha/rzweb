@@ -86,7 +86,7 @@ export default function HomePage() {
     try {
       const artifact = data ? { data, fileSize: data.byteLength } : await getArtifact(ctx.artifactHash);
       if (!artifact) {
-        toast.error('The binary for this context is no longer stored.');
+        toast.error('该上下文对应的二进制文件已不存在。');
         refreshLibrary();
         return;
       }
@@ -100,7 +100,7 @@ export default function HomePage() {
         artifactHash: ctx.artifactHash,
       });
     } catch {
-      toast.error('Unable to reopen that context.');
+      toast.error('无法重新打开该上下文。');
     } finally {
       setOpeningContextId(null);
     }
@@ -119,7 +119,7 @@ export default function HomePage() {
       const bytes = new Uint8Array(await projectFile.arrayBuffer());
       const bundle = decodeProjectBundle(bytes);
       if (!bundle) {
-        toast.error('This project file needs its binary. Open the binary first, then load the project.');
+        toast.error('该项目文件需要对应的二进制文件。请先打开二进制文件，再加载项目。');
         return;
       }
       const ctx = await createContext({
@@ -137,7 +137,7 @@ export default function HomePage() {
         artifactHash: ctx.artifactHash,
       });
     } catch {
-      toast.error('Unable to open the selected project file.');
+      toast.error('无法打开所选项目文件。');
     }
   }, [analysisDepth, launchContext]);
 
@@ -163,7 +163,7 @@ export default function HomePage() {
         artifactHash: ctx.artifactHash,
       });
     } catch {
-      toast.error('Unable to open the selected binary.');
+      toast.error('无法打开所选二进制文件。');
     } finally {
       setIsProcessing(false);
     }
@@ -207,10 +207,10 @@ export default function HomePage() {
 
         const maxSize = 100 * 1024 * 1024;
         if (remoteFile.size > maxSize) {
-          throw new Error(`File too large (${formatSize(remoteFile.size)}). Maximum is ${formatSize(maxSize)}.`);
+          throw new Error(`文件过大（${formatSize(remoteFile.size)}），最大支持 ${formatSize(maxSize)}。`);
         }
         if (remoteFile.size === 0) {
-          throw new Error('Downloaded file is empty.');
+          throw new Error('下载的文件为空。');
         }
 
         setFile(remoteFile);
@@ -219,9 +219,9 @@ export default function HomePage() {
         await openBinaryData(remoteFile.name, data, remoteFile.size, true);
       } catch (err) {
         if (cancelled) return;
-        const message = err instanceof Error ? err.message : 'Failed to download the file.';
+        const message = err instanceof Error ? err.message : '下载文件失败。';
         setUrlLoadError(message);
-        toast.error(`URL load failed: ${message}`);
+        toast.error(`URL 加载失败：${message}`);
         setSearchParams({}, { replace: true });
       } finally {
         if (!cancelled) setIsUrlLoading(false);
@@ -256,7 +256,7 @@ export default function HomePage() {
         artifactHash: ctx.artifactHash,
       });
     } catch {
-      toast.error('Unable to create a new context.');
+      toast.error('无法创建新上下文。');
     } finally {
       setIsProcessing(false);
     }
@@ -269,22 +269,25 @@ export default function HomePage() {
       await deleteContext(contextToDelete.id);
       setContextToDelete(null);
       refreshLibrary();
-      toast.success('Context deleted');
+      toast.success('上下文已删除');
     } catch {
-      toast.error('Unable to delete that context.');
+      toast.error('无法删除该上下文。');
     } finally {
       setDeletingContext(false);
     }
   }, [contextToDelete, refreshLibrary]);
 
   const formatHash = useCallback((hash: string) => `${hash.slice(0, 12)}...${hash.slice(-6)}`, []);
+  const formatJobStatus = useCallback((job: RzwebContext['job']) => {
+    return { idle: '空闲', analyzing: '分析中', failed: '失败' }[job] ?? job;
+  }, []);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="flex h-12 items-center justify-between border-b border-border bg-card px-4 sm:px-6">
         <div className="flex items-center gap-3">
           <Terminal className="h-5 w-5 text-primary" />
-          <span className="font-mono font-bold text-primary">Binary Analysis</span>
+          <span className="font-mono font-bold text-primary">二进制分析</span>
           <span className="text-[10px] font-mono text-muted-foreground">v{rizinVersion}</span>
         </div>
         <div className="flex items-center gap-1">
@@ -292,7 +295,7 @@ export default function HomePage() {
             variant="ghost"
             size="icon"
             onClick={() => setTheme(resolvedTheme === 'dark' ? 'rizin-light' : 'rizin-dark')}
-            title="Toggle light / dark"
+            title="切换浅色 / 深色"
           >
             {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
@@ -308,10 +311,10 @@ export default function HomePage() {
                 <div>
                   <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
                     <Download className="h-4 w-4" />
-                    Downloading binary from URL
+                    正在从 URL 下载二进制文件
                   </p>
                   <p className="mt-0.5 text-xs font-mono text-muted-foreground">
-                    Fetching and loading remote file for analysis…
+                    正在获取并加载远程文件以进行分析…
                   </p>
                 </div>
               </div>
@@ -321,10 +324,10 @@ export default function HomePage() {
               <div className="mb-4 flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
                 <div>
-                  <p className="text-sm font-medium text-destructive">URL load failed</p>
+                  <p className="text-sm font-medium text-destructive">URL 加载失败</p>
                   <p className="mt-0.5 break-all text-xs font-mono text-muted-foreground">{urlLoadError}</p>
                   <p className="mt-1 text-[10px] font-mono text-muted-foreground">
-                    Ensure the server allows cross-origin requests (CORS) and the URL is reachable.
+                    请确保服务器允许跨域请求（CORS），且 URL 可访问。
                   </p>
                 </div>
               </div>
@@ -339,17 +342,17 @@ export default function HomePage() {
             {pendingLaunch && (
               <div className="mt-4 rounded border border-amber-500/40 bg-amber-500/10 p-3">
                 <p className="text-xs font-medium text-foreground">
-                  This binary already has {pendingLaunch.existing.length === 1 ? 'a context' : `${pendingLaunch.existing.length} contexts`}.
+                  此二进制文件已有 {pendingLaunch.existing.length} 个上下文。
                 </p>
                 <p className="mt-1 text-[10px] font-mono text-muted-foreground">
-                  Resume keeps names, comments, and analysis. New context starts a separate history.
+                  继续会保留名称、注释和分析结果；新建上下文会开启独立历史。
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button size="sm" onClick={handleResumeLatest} loading={openingContextId === pendingLaunch.existing[0]?.id}>
-                    Resume {pendingLaunch.existing[0]?.name}
+                    继续 {pendingLaunch.existing[0]?.name}
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => void handleCreateNewContext()} loading={isProcessing}>
-                    New context
+                    新建上下文
                   </Button>
                 </div>
               </div>
@@ -363,7 +366,7 @@ export default function HomePage() {
                   onChange={(event) => setCacheVersions(event.target.checked)}
                   className="h-3 w-3 rounded border-border"
                 />
-                Cache offline
+                离线缓存
               </label>
               <div className="flex items-center gap-2">
                 <input
@@ -373,16 +376,16 @@ export default function HomePage() {
                   className="hidden"
                   onChange={handleProjectFileSelected}
                 />
-                <Button variant="outline" onClick={handleOpenProjectClick} title="Open a saved project">
+                <Button variant="outline" onClick={handleOpenProjectClick} title="打开已保存的项目">
                   <FolderOpen className="mr-1.5 h-4 w-4" />
-                  Open Project
+                  打开项目
                 </Button>
                 <Button
                   onClick={handleOpenRizin}
                   disabled={!file || isProcessing}
                   loading={isProcessing && !pendingLaunch}
                 >
-                  Analyze
+                  分析
                 </Button>
               </div>
             </div>
@@ -391,9 +394,9 @@ export default function HomePage() {
           {contexts.length > 0 && (
             <div className="mt-6 rounded border border-border bg-card/50 p-3">
               <div className="mb-2 flex items-center justify-between gap-3">
-                <p className="text-[10px] font-mono text-muted-foreground">CONTEXTS:</p>
+                <p className="text-[10px] font-mono text-muted-foreground">历史上下文</p>
                 <p className="text-[10px] font-mono text-muted-foreground">
-                  Click a name to resume
+                  点击名称继续
                 </p>
               </div>
               <div className="space-y-2">
@@ -414,15 +417,15 @@ export default function HomePage() {
                         <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] font-mono text-muted-foreground">
                           <span>{formatSize(ctx.fileSize)}</span>
                           <span>{formatHash(ctx.artifactHash)}</span>
-                          <span>{ctx.job}</span>
-                          <span>{new Date(ctx.updatedAt).toLocaleDateString()}</span>
+                          <span>{formatJobStatus(ctx.job)}</span>
+                          <span>{new Date(ctx.updatedAt).toLocaleDateString('zh-CN')}</span>
                         </div>
                       </button>
                       <button
                         type="button"
                         onClick={() => setContextToDelete({ id: ctx.id, name: ctx.name })}
                         className="shrink-0 rounded p-1 text-muted-foreground hover:text-destructive"
-                        title="Delete context"
+                        title="删除上下文"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -435,7 +438,7 @@ export default function HomePage() {
 
           {recentFiles.length > 0 && (
             <div className="mt-4 rounded border border-border bg-card/50 p-3">
-              <p className="mb-2 text-[10px] font-mono text-muted-foreground">RECENT:</p>
+              <p className="mb-2 text-[10px] font-mono text-muted-foreground">最近打开</p>
               <div className="space-y-1">
                 {recentFiles.slice(0, 3).map((recentFile) => (
                   <div key={`${recentFile.name}-${recentFile.loadedAt}`} className="flex justify-between text-xs font-mono">
@@ -457,17 +460,17 @@ export default function HomePage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete context?</DialogTitle>
+            <DialogTitle>删除上下文？</DialogTitle>
             <DialogDescription>
-              {contextToDelete?.name} and its snapshots will be removed. The binary stays if another context still uses it.
+              将删除“{contextToDelete?.name}”及其快照。如果其他上下文仍在使用，该二进制文件会保留。
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setContextToDelete(null)} disabled={deletingContext}>
-              Cancel
+              取消
             </Button>
             <Button variant="destructive" onClick={() => void handleDeleteContext()} loading={deletingContext}>
-              Delete
+              删除
             </Button>
           </DialogFooter>
         </DialogContent>

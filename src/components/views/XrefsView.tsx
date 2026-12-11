@@ -57,7 +57,7 @@ export function XrefsView({ rizin, address, onSeek, className }: XrefsViewProps)
           to: [],
           from: [],
           source: 'empty',
-          error: 'Failed to load cross-references.',
+          error: '加载交叉引用失败。',
         });
       })
       .finally(() => {
@@ -69,7 +69,7 @@ export function XrefsView({ rizin, address, onSeek, className }: XrefsViewProps)
     return (
       <div className={cn('flex h-full flex-col items-center justify-center gap-3 text-muted-foreground', className)}>
         <ArrowLeftRight className="h-12 w-12 opacity-30" />
-        <p className="text-sm">Select a function or seek to an address to see cross-references.</p>
+        <p className="text-sm">选择函数或跳转到地址以查看交叉引用。</p>
       </div>
     );
   }
@@ -81,9 +81,9 @@ export function XrefsView({ rizin, address, onSeek, className }: XrefsViewProps)
       <div className="flex items-center gap-2 border-b border-border bg-muted/30 px-3 py-2">
         <ArrowLeftRight className="h-3.5 w-3.5 text-muted-foreground" />
         <span className="font-mono text-xs text-muted-foreground">
-          Cross-references at {formatAddress(address, 32)}
+          交叉引用位置 {formatAddress(address, 32)}
         </span>
-        {loading && <span className="ml-auto text-[10px] text-muted-foreground">Loading...</span>}
+        {loading && <span className="ml-auto text-[10px] text-muted-foreground">加载中…</span>}
       </div>
 
       {error && (
@@ -91,22 +91,22 @@ export function XrefsView({ rizin, address, onSeek, className }: XrefsViewProps)
       )}
 
       <div className="flex items-center gap-2 px-3 py-1.5 text-[11px] font-semibold text-emerald-500">
-        <ArrowLeft className="h-3 w-3" /> Referenced from ({to.length})
+        <ArrowLeft className="h-3 w-3" /> 被引用自（{to.length}）
       </div>
       {to.length === 0 ? (
         <p className="px-3 py-1 text-xs text-muted-foreground">
-          {error ? 'Incoming references were not returned.' : 'No incoming references.'}
+          {error ? '未返回入站引用。' : '无入站引用。'}
         </p>
       ) : (
         to.map((entry, i) => <XrefRow key={`to-${i}`} entry={entry} onSeek={onSeek} />)
       )}
 
       <div className="mt-2 flex items-center gap-2 px-3 py-1.5 text-[11px] font-semibold text-blue-400">
-        <ArrowRight className="h-3 w-3" /> Calls / references out ({from.length})
+        <ArrowRight className="h-3 w-3" /> 调用/出站引用（{from.length}）
       </div>
       {from.length === 0 ? (
         <p className="px-3 py-1 text-xs text-muted-foreground">
-          {error ? 'Outgoing references were not returned.' : 'No outgoing references.'}
+          {error ? '未返回出站引用。' : '无出站引用。'}
         </p>
       ) : (
         from.map((entry, i) => <XrefRow key={`from-${i}`} entry={entry} onSeek={onSeek} />)

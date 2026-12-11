@@ -56,7 +56,7 @@ export function FlagsView({ rizin, onSeek, className }: FlagsViewProps) {
     await rizin.executeCommand(`f ${name} @ ${addr}`);
     setNewName('');
     setNewAddr('');
-    toast.success('Flag added');
+    toast.success('标记已添加');
     await refresh();
   }, [newName, newAddr, rizin, refresh]);
 
@@ -71,35 +71,35 @@ export function FlagsView({ rizin, onSeek, className }: FlagsViewProps) {
         <div className="flex items-center justify-between">
           <h3 className="flex items-center gap-2 text-sm font-semibold">
             <Flag className="h-4 w-4 text-primary" />
-            Flags
+            标记
             <Badge variant="secondary" className="ml-1 h-4 px-1.5 py-0 text-[10px]">
               {filtered.length.toLocaleString()}{filter && ` / ${flags.length.toLocaleString()}`}
             </Badge>
           </h3>
-          <button onClick={() => void refresh()} className="rounded p-1 hover:bg-accent" title="Refresh">
+          <button onClick={() => void refresh()} className="rounded p-1 hover:bg-accent" title="刷新">
             <RefreshCw className="h-3 w-3" />
           </button>
         </div>
         <div className="relative">
           <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-          <Input placeholder="Filter flags..." value={filter} onChange={(e) => setFilter(e.target.value)} className="h-8 pl-8 text-xs" />
+          <Input placeholder="筛选标记…" value={filter} onChange={(e) => setFilter(e.target.value)} className="h-8 pl-8 text-xs" />
         </div>
         <div className="flex items-center gap-1">
           <Input
-            placeholder="name"
+            placeholder="名称"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && addFlag()}
             className="h-7 flex-1 text-[11px]"
           />
           <Input
-            placeholder="0x address"
+            placeholder="0x 地址"
             value={newAddr}
             onChange={(e) => setNewAddr(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && addFlag()}
             className="h-7 w-28 text-[11px]"
           />
-          <Button size="sm" variant="ghost" onClick={addFlag} title="Add flag" disabled={!newName.trim() || !newAddr.trim()}>
+          <Button size="sm" variant="ghost" onClick={addFlag} title="添加标记" disabled={!newName.trim() || !newAddr.trim()}>
             <Plus className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -108,7 +108,7 @@ export function FlagsView({ rizin, onSeek, className }: FlagsViewProps) {
       <ScrollArea className="flex-1">
         <div className="p-1">
           {filtered.length === 0 ? (
-            <p className="p-6 text-center text-xs italic text-muted-foreground">No flags</p>
+            <p className="p-6 text-center text-xs italic text-muted-foreground">无标记</p>
           ) : (
             filtered.slice(0, MAX_ROWS).map((f) => (
               <div
@@ -125,7 +125,7 @@ export function FlagsView({ rizin, onSeek, className }: FlagsViewProps) {
                   <button
                     onClick={(e) => { e.stopPropagation(); void deleteFlag(f.name); }}
                     className="rounded p-0.5 opacity-0 hover:text-destructive group-hover:opacity-100"
-                    title="Delete flag"
+                    title="删除标记"
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -134,7 +134,7 @@ export function FlagsView({ rizin, onSeek, className }: FlagsViewProps) {
             ))
           )}
           {filtered.length > MAX_ROWS && (
-            <p className="p-2 text-center text-[10px] text-muted-foreground">Showing first {MAX_ROWS.toLocaleString()}. Refine the filter to see more.</p>
+            <p className="p-2 text-center text-[10px] text-muted-foreground">仅显示前 {MAX_ROWS.toLocaleString()} 条。请细化筛选以查看更多。</p>
           )}
         </div>
       </ScrollArea>

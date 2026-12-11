@@ -53,7 +53,7 @@ export function ImportsView({ imports, onNavigate, className }: ImportsViewProps
         <Search className="h-3.5 w-3.5 text-muted-foreground" />
         <input
           type="text"
-          placeholder="Filter imports..."
+          placeholder="筛选导入…"
           value={filter}
           onChange={e => setFilter(e.target.value)}
           className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/50"
@@ -92,7 +92,7 @@ export function ImportsView({ imports, onNavigate, className }: ImportsViewProps
 
       {imports.length === 0 && (
         <div className="flex-1 flex items-center justify-center text-sm text-muted-foreground">
-          No imports found
+          未找到导入
         </div>
       )}
     </div>

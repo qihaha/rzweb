@@ -87,16 +87,16 @@ export function editorTheme(dark: boolean): Extension {
 }
 
 const RZ_API: Completion[] = [
-  { label: 'rz.cmd', type: 'method', detail: '(cmd)', info: 'Run a rizin command, returns its string output' },
-  { label: 'rz.cmdj', type: 'method', detail: '(cmd)', info: 'Run a command and JSON.parse its output' },
-  { label: 'rz.call', type: 'method', detail: '(cmd)', info: 'Run a command without shell parsing' },
-  { label: 'rz.callj', type: 'method', detail: '(cmd)', info: 'Like cmdj, using call' },
-  { label: 'rz.cmdAt', type: 'method', detail: '(cmd, at)', info: 'Run a command at an address' },
-  { label: 'rz.log', type: 'method', detail: '(...args)', info: 'Print to the output console' },
-  { label: 'rz.listFunctions', type: 'method', detail: '(offset, limit, query)', info: 'Paginated function list' },
-  { label: 'rz.listStrings', type: 'method', detail: '(offset, limit, contains)', info: 'Paginated string list' },
-  { label: 'rz.functionBriefing', type: 'method', detail: '(address)', info: 'Compact function briefing' },
-  { label: 'rz.decompile', type: 'method', detail: '(address)', info: 'Decompile with engine tag' },
+  { label: 'rz.cmd', type: 'method', detail: '(cmd)', info: '运行分析引擎命令并返回字符串输出' },
+  { label: 'rz.cmdj', type: 'method', detail: '(cmd)', info: '运行命令并对输出执行 JSON.parse' },
+  { label: 'rz.call', type: 'method', detail: '(cmd)', info: '运行命令，不进行 shell 解析' },
+  { label: 'rz.callj', type: 'method', detail: '(cmd)', info: '与 cmdj 类似，但通过 call 执行' },
+  { label: 'rz.cmdAt', type: 'method', detail: '(cmd, at)', info: '在指定地址运行命令' },
+  { label: 'rz.log', type: 'method', detail: '(...args)', info: '输出到控制台' },
+  { label: 'rz.listFunctions', type: 'method', detail: '(offset, limit, query)', info: '分页获取函数列表' },
+  { label: 'rz.listStrings', type: 'method', detail: '(offset, limit, contains)', info: '分页获取字符串列表' },
+  { label: 'rz.functionBriefing', type: 'method', detail: '(address)', info: '获取函数摘要信息' },
+  { label: 'rz.decompile', type: 'method', detail: '(address)', info: '使用指定引擎反编译' },
 ];
 
 function jsCompletion(context: CompletionContext): CompletionResult | null {
@@ -106,7 +106,7 @@ function jsCompletion(context: CompletionContext): CompletionResult | null {
   }
   const word = context.matchBefore(/\w+/);
   if (word && word.from !== word.to && /^r/i.test(word.text)) {
-    return { from: word.from, options: [{ label: 'rz', type: 'variable', info: 'Synchronous rizin command API' }], validFor: /^\w*$/ };
+    return { from: word.from, options: [{ label: 'rz', type: 'variable', info: '同步命令 API' }], validFor: /^\w*$/ };
   }
   return null;
 }

@@ -71,13 +71,13 @@ export async function createRizinWorker(
     };
 
     const handleError = (event: ErrorEvent) => {
-      fail(event.message || 'Analysis worker failed to load');
+      fail(event.message || '分析 worker 加载失败');
     };
 
     w.addEventListener('message', handleMessage);
     w.addEventListener('error', handleError);
 
-    onProgress?.({ phase: 'initializing', progress: 5, message: 'Loading analysis module...' });
+    onProgress?.({ phase: 'initializing', progress: 5, message: '正在加载分析模块…' });
     const init: RizinControl = { control: 'init' };
     w.postMessage(init);
   });

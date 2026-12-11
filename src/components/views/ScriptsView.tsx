@@ -61,7 +61,7 @@ export function ScriptsView({ rizin, className }: ScriptsViewProps) {
     if (!editorParentRef.current) return;
     const dark = resolvedThemeRef.current === 'dark';
     const state = EditorState.create({
-      doc: '# One rizin command per line. Lines starting with # are comments.\nafl\npdf @ main',
+      doc: '# 每行一条命令，以 # 开头的行是注释。\nafl\npdf @ main',
       extensions: [
         lineNumbers(),
         foldGutter(),
@@ -136,9 +136,9 @@ export function ScriptsView({ rizin, className }: ScriptsViewProps) {
     try {
       const result = await rizin.runScript(getSource(), language);
       const text = stripAnsi(result.output);
-      setOutput(result.error ? `${text}${text ? '\n' : ''}Error: ${result.error}` : text || '(no output)');
+      setOutput(result.error ? `${text}${text ? '\n' : ''}错误：${result.error}` : text || '（无输出）');
     } catch (error) {
-      setOutput(`Error: ${error instanceof Error ? error.message : String(error)}`);
+      setOutput(`错误：${error instanceof Error ? error.message : String(error)}`);
     } finally {
       setRunning(false);
     }
@@ -148,7 +148,7 @@ export function ScriptsView({ rizin, className }: ScriptsViewProps) {
     const script = upsertScript(name, getSource());
     setActiveId(script.id);
     setName(script.name);
-    toast.success('Script saved');
+    toast.success('脚本已保存');
   }, [name, getSource, upsertScript]);
 
   runRef.current = run;
@@ -185,15 +185,15 @@ export function ScriptsView({ rizin, className }: ScriptsViewProps) {
     <div className={cn('flex h-full bg-background overflow-hidden', className)}>
       <aside className="flex w-48 shrink-0 flex-col border-r border-border bg-muted/20">
         <div className="flex h-9 items-center justify-between border-b border-border px-3">
-          <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Saved</span>
-          <button onClick={newScript} className="rounded p-1 hover:bg-accent" title="New script">
+          <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">已保存</span>
+          <button onClick={newScript} className="rounded p-1 hover:bg-accent" title="新建脚本">
             <Plus className="h-3.5 w-3.5" />
           </button>
         </div>
         <ScrollArea className="flex-1">
           <div className="p-1">
             {scripts.length === 0 ? (
-              <p className="p-3 text-[11px] italic text-muted-foreground">No saved scripts</p>
+              <p className="p-3 text-[11px] italic text-muted-foreground">无已保存脚本</p>
             ) : (
               scripts.map((script) => (
                 <div
@@ -211,7 +211,7 @@ export function ScriptsView({ rizin, className }: ScriptsViewProps) {
                   <button
                     onClick={(e) => { e.stopPropagation(); handleDelete(script.id); }}
                     className="shrink-0 opacity-0 group-hover:opacity-100 hover:text-destructive"
-                    title="Delete"
+                    title="删除"
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -231,21 +231,21 @@ export function ScriptsView({ rizin, className }: ScriptsViewProps) {
             className="h-6 max-w-[180px] text-[11px]"
           />
           <span className="rounded bg-secondary px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-secondary-foreground">
-            {language === 'js' ? 'JavaScript' : 'Commands'}
+            {language === 'js' ? 'JavaScript' : '命令'}
           </span>
           <div className="flex-1" />
           <input ref={uploadRef} type="file" accept=".rz,.js,text/plain" className="hidden" onChange={handleUpload} />
-          <Button size="sm" variant="ghost" onClick={() => uploadRef.current?.click()} title="Upload script">
+          <Button size="sm" variant="ghost" onClick={() => uploadRef.current?.click()} title="上传脚本">
             <Upload className="h-3.5 w-3.5" />
           </Button>
-          <Button size="sm" variant="ghost" onClick={download} title="Download script">
+          <Button size="sm" variant="ghost" onClick={download} title="下载脚本">
             <Download className="h-3.5 w-3.5" />
           </Button>
-          <Button size="sm" variant="ghost" onClick={save} title="Save (Ctrl/Cmd+S)">
-            <Save className="mr-1 h-3.5 w-3.5" /> Save
+          <Button size="sm" variant="ghost" onClick={save} title="保存 (Ctrl/Cmd+S)">
+            <Save className="mr-1 h-3.5 w-3.5" /> 保存
           </Button>
-          <Button size="sm" onClick={() => void run()} loading={running} title="Run (Ctrl/Cmd+Enter)">
-            <Play className="mr-1 h-3.5 w-3.5" /> Run
+          <Button size="sm" onClick={() => void run()} loading={running} title="运行 (Ctrl/Cmd+Enter)">
+            <Play className="mr-1 h-3.5 w-3.5" /> 运行
           </Button>
         </div>
 
@@ -253,10 +253,10 @@ export function ScriptsView({ rizin, className }: ScriptsViewProps) {
 
         <div className="flex h-[36%] shrink-0 flex-col border-t border-border">
           <div className="flex h-6 items-center justify-between bg-muted/20 px-3">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Output</span>
+            <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">输出</span>
             {output && (
               <button onClick={() => setOutput('')} className="text-[10px] text-muted-foreground hover:text-foreground">
-                Clear
+                清空
               </button>
             )}
           </div>

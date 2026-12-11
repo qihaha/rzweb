@@ -245,9 +245,9 @@ export const RizinTerminal = forwardRef<RizinTerminalRef, RizinTerminalProps>(
                 const nextPage = page + 1;
                 term.writeln('');
                 term.writeln('\x1b[36m------------------------------------------------------------\x1b[0m');
-                term.writeln(`\x1b[1;36m  Page ${nextPage}/${totalPages}  \x1b[0m|\x1b[33m  Lines ${start + 1}-${end} of ${totalLines}  \x1b[0m|\x1b[32m  ${remaining} more lines  \x1b[0m`);
+                term.writeln(`\x1b[1;36m  第 ${nextPage}/${totalPages} 页  \x1b[0m|\x1b[33m  第 ${start + 1}-${end} 行，共 ${totalLines} 行  \x1b[0m|\x1b[32m  剩余 ${remaining} 行  \x1b[0m`);
                 term.writeln('\x1b[36m------------------------------------------------------------\x1b[0m');
-                term.writeln('\x1b[35m  [m]\x1b[0m Show more  |  \x1b[35m[a]\x1b[0m Show all  |  \x1b[35m[Enter]\x1b[0m Continue to prompt');
+                term.writeln('\x1b[35m  [m]\x1b[0m 显示更多  |  \x1b[35m[a]\x1b[0m 显示全部  |  \x1b[35m[Enter]\x1b[0m 继续到提示符');
                 term.writeln('\x1b[36m------------------------------------------------------------\x1b[0m');
 
                 paginationRef.current = {
@@ -259,7 +259,7 @@ export const RizinTerminal = forwardRef<RizinTerminalRef, RizinTerminalProps>(
 
                     const renderChunk = () => {
                       if (currentIdx >= totalLines) {
-                        term.writeln(`\x1b[36m-- End of output (${totalLines} total lines) --\x1b[0m`);
+                        term.writeln(`\x1b[36m-- 输出结束（共 ${totalLines} 行） --\x1b[0m`);
                         paginationRef.current = null;
                         return;
                       }
@@ -271,19 +271,19 @@ export const RizinTerminal = forwardRef<RizinTerminalRef, RizinTerminalProps>(
                       currentIdx = chunkEnd;
 
                       if (currentIdx % 500 === 0 && currentIdx < totalLines) {
-                        term.writeln(`\x1b[90m... rendered ${currentIdx}/${totalLines} lines (press q to stop) ...\x1b[0m`);
+                        term.writeln(`\x1b[90m... 已渲染 ${currentIdx}/${totalLines} 行（按 q 停止） ...\x1b[0m`);
                       }
 
                       requestAnimationFrame(renderChunk);
                     };
 
                     term.writeln('');
-                    term.writeln(`\x1b[32mRendering all ${totalLines - end} remaining lines...\x1b[0m`);
+                    term.writeln(`\x1b[32m正在渲染剩余 ${totalLines - end} 行…\x1b[0m`);
                     requestAnimationFrame(renderChunk);
                   },
                 };
               } else {
-                term.writeln(`\x1b[36m-- End of output (${totalLines} total lines) --\x1b[0m`);
+                term.writeln(`\x1b[36m-- 输出结束（共 ${totalLines} 行） --\x1b[0m`);
                 paginationRef.current = null;
               }
             };
@@ -292,7 +292,7 @@ export const RizinTerminal = forwardRef<RizinTerminalRef, RizinTerminalProps>(
           }
         }
       } catch (error) {
-        term.writeln(`\x1b[31mError: ${error}\x1b[0m`);
+        term.writeln(`\x1b[31m错误：${error}\x1b[0m`);
       }
     }, []);
 
@@ -484,7 +484,7 @@ export const RizinTerminal = forwardRef<RizinTerminalRef, RizinTerminalProps>(
           convertEol: true,
           scrollback: terminalScrollback,
           fontSize: terminalFontSize,
-          fontFamily: 'JetBrains Mono, Fira Code, Consolas, monospace',
+          fontFamily: 'JetBrains Mono, Fira Code, Consolas, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", monospace',
           theme: readTerminalTheme(), // Why would we hardcode here?
           allowProposedApi: true,
         });
@@ -533,12 +533,12 @@ export const RizinTerminal = forwardRef<RizinTerminalRef, RizinTerminalProps>(
         fitAddonRef.current = fitAddon;
         searchAddonRef.current = searchAddon;
 
-        term.writeln('\x1b[1;36m============================================================\x1b[0m');
-        term.writeln('\x1b[1;36m|\x1b[0m                     \x1b[1;37mBinary Analysis\x1b[0m                      \x1b[1;36m|\x1b[0m');
-        term.writeln('\x1b[1;36m|\x1b[0m              Browser-based binary analysis               \x1b[1;36m|\x1b[0m');
-        term.writeln('\x1b[1;36m============================================================\x1b[0m');
+        term.writeln('\x1b[1;36m========================================\x1b[0m');
+        term.writeln('\x1b[1;37m  二进制分析\x1b[0m');
+        term.writeln('\x1b[36m  浏览器中的二进制分析\x1b[0m');
+        term.writeln('\x1b[1;36m========================================\x1b[0m');
         term.writeln('');
-        term.writeln('\x1b[33mStarting analysis engine...\x1b[0m');
+        term.writeln('\x1b[33m正在启动分析引擎…\x1b[0m');
 
         onReady?.();
 
@@ -594,15 +594,15 @@ export const RizinTerminal = forwardRef<RizinTerminalRef, RizinTerminalProps>(
       if (connectedRef.current === rizin) return;
       connectedRef.current = rizin;
 
-      term.writeln('\x1b[32mAnalysis engine connected.\x1b[0m');
-      term.writeln(`\x1b[90mFile: ${rizin.currentFile?.name || 'unknown'}\x1b[0m`);
+      term.writeln('\x1b[32m分析引擎已连接。\x1b[0m');
+      term.writeln(`\x1b[90m文件：${rizin.currentFile?.name || '未知'}\x1b[0m`);
 
       const analysis = rizin.analysis;
       if (analysis) {
-        term.writeln(`\x1b[90mFunctions: ${analysis.functions.length}, Strings: ${analysis.strings.length}\x1b[0m`);
+        term.writeln(`\x1b[90m函数：${analysis.functions.length}，字符串：${analysis.strings.length}\x1b[0m`);
       }
 
-      term.writeln('\x1b[90mType commands. Try: "afl", "iz", "pdf @ main", "?"\x1b[0m');
+      term.writeln('\x1b[90m输入命令，例如："afl"、"iz"、"pdf @ main"、"?"\x1b[0m');
       term.writeln('');
 
       showPrompt();
@@ -882,16 +882,16 @@ export const RizinTerminal = forwardRef<RizinTerminalRef, RizinTerminalProps>(
                   closeTerminalFind();
                 }
               }}
-              placeholder="Find in terminal…"
+              placeholder="在终端中查找…"
               className="w-44 bg-transparent text-xs text-slate-100 outline-none placeholder:text-slate-500"
             />
-            <button onClick={() => runTerminalFind(-1)} title="Previous (Shift+Enter)" className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100">
+            <button onClick={() => runTerminalFind(-1)} title="上一个 (Shift+Enter)" className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100">
               <ArrowUp className="h-3.5 w-3.5" />
             </button>
-            <button onClick={() => runTerminalFind(1)} title="Next (Enter)" className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100">
+            <button onClick={() => runTerminalFind(1)} title="下一个 (Enter)" className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100">
               <ArrowDown className="h-3.5 w-3.5" />
             </button>
-            <button onClick={closeTerminalFind} title="Close (Esc)" className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100">
+            <button onClick={closeTerminalFind} title="关闭 (Esc)" className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100">
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -899,8 +899,8 @@ export const RizinTerminal = forwardRef<RizinTerminalRef, RizinTerminalProps>(
         {autocompleteState.visible && (
           <div className="absolute bottom-3 left-3 z-10 max-w-[min(40rem,calc(100%-1.5rem))] overflow-hidden rounded-md border border-sky-500/30 bg-slate-950/95 shadow-2xl backdrop-blur-sm">
             <div className="flex items-center justify-between gap-4 border-b border-slate-800 px-3 py-2 text-[10px] font-mono uppercase tracking-wide text-slate-400">
-              <span>Autocomplete</span>
-              <span>{autocompleteState.suggestions.length} matches</span>
+              <span>自动补全</span>
+              <span>{autocompleteState.suggestions.length} 个匹配</span>
             </div>
             <div className="max-h-72 overflow-auto">
               {autocompleteState.suggestions.map((suggestion, index) => {
@@ -937,7 +937,7 @@ export const RizinTerminal = forwardRef<RizinTerminalRef, RizinTerminalProps>(
               })}
             </div>
             <div className="border-t border-slate-800 px-3 py-2 text-[10px] font-mono text-slate-500">
-              Tab completes. Arrow keys browse. Enter accepts only after selection. The list shows up to your configured max.
+              Tab 补全，方向键浏览，选中后 Enter 确认。列表最多显示配置的上限数量。
             </div>
           </div>
         )}

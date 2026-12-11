@@ -81,9 +81,9 @@ export function FunctionsView({ functions, onSelect, onRename, onShowInHex, clas
   const handleFunctionClick = useCallback((fcn: RzFunction) => {
     if (!fcn.name) return;
     navigator.clipboard.writeText(fcn.name).then(() => {
-      toast.success(`Copied: ${fcn.name}`, { duration: 1500 });
+      toast.success(`已复制：${fcn.name}`, { duration: 1500 });
     }).catch(() => {
-      toast.error('Failed to copy');
+      toast.error('复制失败');
     });
     onSelect?.(fcn);
   }, [onSelect]);
@@ -102,16 +102,16 @@ export function FunctionsView({ functions, onSelect, onRename, onShowInHex, clas
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold flex items-center gap-2">
             <Box className="h-4 w-4 text-primary" />
-            Functions
+            函数
             <Badge variant="secondary" className="ml-1 px-1.5 py-0 h-4 text-[10px]">
               {filteredFunctions.length.toLocaleString()}{filter && ` / ${validFunctions.length.toLocaleString()}`}
             </Badge>
           </h3>
           <div className="flex gap-1">
-            <button onClick={jumpToStart} className="p-1 hover:bg-accent rounded" title="Jump to start">
+            <button onClick={jumpToStart} className="p-1 hover:bg-accent rounded" title="跳到开头">
               <ChevronUp className="h-3 w-3" />
             </button>
-            <button onClick={jumpToEnd} className="p-1 hover:bg-accent rounded" title="Jump to end">
+            <button onClick={jumpToEnd} className="p-1 hover:bg-accent rounded" title="跳到末尾">
               <ChevronDown className="h-3 w-3" />
             </button>
           </div>
@@ -119,7 +119,7 @@ export function FunctionsView({ functions, onSelect, onRename, onShowInHex, clas
         <div className="relative">
           <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
           <Input
-            placeholder="Search functions..."
+            placeholder="搜索函数…"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             className="pl-8 h-8 text-xs"
@@ -169,7 +169,7 @@ export function FunctionsView({ functions, onSelect, onRename, onShowInHex, clas
                   />
                 ) : (
                   <span className="text-sm font-medium truncate flex-1">
-                    {fcn.name || '<unnamed>'}
+                    {fcn.name || '<未命名>'}
                   </span>
                 )}
                 <span className="flex shrink-0 items-center gap-1 opacity-0 group-hover:opacity-100">
@@ -177,7 +177,7 @@ export function FunctionsView({ functions, onSelect, onRename, onShowInHex, clas
                     <button
                       onClick={(e) => { e.stopPropagation(); setRenaming({ offset: fcn.offset, value: fcn.name ?? '' }); }}
                       className="rounded p-0.5 hover:bg-background/30"
-                      title="Rename"
+                      title="重命名"
                     >
                       <Pencil className="h-3 w-3" />
                     </button>
@@ -186,7 +186,7 @@ export function FunctionsView({ functions, onSelect, onRename, onShowInHex, clas
                     <button
                       onClick={(e) => { e.stopPropagation(); onShowInHex(fcn.offset); }}
                       className="rounded p-0.5 hover:bg-background/30"
-                      title="Show in hex"
+                      title="在十六进制中查看"
                     >
                       <Binary className="h-3 w-3" />
                     </button>
@@ -212,7 +212,7 @@ export function FunctionsView({ functions, onSelect, onRename, onShowInHex, clas
                     "text-[10px]",
                     selectedFunction === fcn.name ? "text-primary-foreground/60" : "text-muted-foreground"
                   )}>
-                    {fcn.nbbs} blocks
+                    {fcn.nbbs} 个块
                   </span>
                 )}
               </div>
@@ -223,13 +223,13 @@ export function FunctionsView({ functions, onSelect, onRename, onShowInHex, clas
 
       {filteredFunctions.length === 0 && (
         <div className="p-8 text-center text-sm text-muted-foreground italic">
-          {filter ? 'No functions match filter' : 'No functions found'}
+          {filter ? '没有匹配的函数' : '未找到函数'}
         </div>
       )}
 
       <footer className="flex h-5 items-center justify-between border-t border-border bg-muted/20 px-3 text-[9px] text-muted-foreground shrink-0">
-        <span>Viewing {Math.min(endRow - startRow, totalRows)} of {totalRows.toLocaleString()}</span>
-        <span>Row {Math.floor(scrollTop / ROW_HEIGHT) + 1}</span>
+        <span>显示 {Math.min(endRow - startRow, totalRows)} / 共 {totalRows.toLocaleString()}</span>
+        <span>第 {Math.floor(scrollTop / ROW_HEIGHT) + 1} 行</span>
       </footer>
     </div>
   );

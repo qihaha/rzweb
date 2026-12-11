@@ -28,7 +28,7 @@ export function FileDropZone({
       setError(null);
 
       if (file.size > maxSize) {
-        setError(`File too large. Maximum size is ${formatSize(maxSize)}`);
+        setError(`文件过大，最大支持 ${formatSize(maxSize)}`);
         return;
       }
 
@@ -90,7 +90,7 @@ export function FileDropZone({
           accept={accept}
           onChange={handleInputChange}
           className="absolute inset-0 cursor-pointer opacity-0"
-          aria-label="File upload"
+          aria-label="上传文件"
         />
 
         <Upload
@@ -101,11 +101,11 @@ export function FileDropZone({
         />
 
         <p className="mb-2 text-center text-muted-foreground">
-          <span className="font-medium text-foreground">Click to upload</span>
-          {' '}or drag and drop
+          <span className="font-medium text-foreground">点击上传</span>
+          {' '}或拖放文件
         </p>
         <p className="text-sm text-muted-foreground/60">
-          Binary files up to {formatSize(maxSize)}
+          支持最大 {formatSize(maxSize)} 的二进制文件
         </p>
       </div>
 
@@ -130,7 +130,7 @@ export function FileDropZone({
             <button
               onClick={onClear}
               className="rounded-full p-1 hover:bg-muted"
-              aria-label="Clear file"
+              aria-label="清除文件"
             >
               <X className="h-5 w-5 text-muted-foreground" />
             </button>

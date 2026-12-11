@@ -91,7 +91,7 @@ export function DecompilerView({ rizin, address, functionName, className }: Deco
     return (
       <div className={cn('flex h-full flex-col items-center justify-center gap-3 text-muted-foreground', className)}>
         <FileCode2 className="h-12 w-12 opacity-30" />
-        <p className="text-sm">Select a function to decompile it.</p>
+        <p className="text-sm">选择一个函数进行反编译。</p>
       </div>
     );
   }
@@ -103,14 +103,14 @@ export function DecompilerView({ rizin, address, functionName, className }: Deco
       <div className="flex items-center gap-2 border-b border-border bg-muted/30 px-3 py-2">
         <FileCode2 className="h-3.5 w-3.5 text-muted-foreground" />
         <span className="font-mono text-xs text-muted-foreground">
-          {pseudo ? 'Pseudocode' : 'Decompiler'}{functionName ? ` - ${functionName}` : ''}
+          {pseudo ? '伪代码' : '反编译器'}{functionName ? ` - ${functionName}` : ''}
         </span>
         {engine ? (
           <span
             title={
               engine === 'pseudo'
-                ? 'This build has no native decompiler plugin. Showing disassembly with pseudo-code annotations.'
-                : `Decompiler command: ${engine}`
+                ? '此构建没有原生反编译插件，当前显示带伪代码注释的反汇编。'
+                : `反编译命令：${engine}`
             }
             className="rounded border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground"
           >
@@ -121,20 +121,20 @@ export function DecompilerView({ rizin, address, functionName, className }: Deco
           type="button"
           onClick={handleCopy}
           disabled={!code}
-          title="Copy decompiled code"
+          title="复制反编译代码"
           className="ml-auto flex items-center gap-1 rounded px-2 py-0.5 text-[10px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
         >
           {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? '已复制' : '复制'}
         </button>
       </div>
 
       <div className="flex-1 overflow-auto bg-[#0f172a]">
         {loading && lines.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Decompiling...</div>
+          <div className="flex h-full items-center justify-center text-sm text-muted-foreground">反编译中…</div>
         ) : lines.length === 0 ? (
           <div className="flex h-full items-center justify-center px-4 text-center text-sm text-muted-foreground">
-            No output available for this function.
+            此函数没有可用输出。
           </div>
         ) : (
           <pre className="min-w-max p-3 font-mono text-xs leading-relaxed text-slate-200">

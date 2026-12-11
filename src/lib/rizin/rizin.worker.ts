@@ -109,24 +109,24 @@ function createModuleConfig(): Record<string, unknown> {
     },
     onRuntimeInitialized: () => {
       session = new RizinSession(ctx.Module as RizinModule, emit);
-      notifyProgress('ready', 100, 'Analysis engine ready');
+      notifyProgress('ready', 100, '分析引擎已就绪');
       emit({ event: 'ready' });
     },
     onAbort: (msg: string) => {
-      notifyProgress('error', 0, `Analysis module aborted: ${msg}`);
+      notifyProgress('error', 0, `分析模块已中止：${msg}`);
     },
   };
 }
 
 function init(): void {
   if (ctx.Module) return;
-  notifyProgress('initializing', 5, 'Loading analysis module...');
+  notifyProgress('initializing', 5, '正在加载分析模块…');
   ctx.Module = createModuleConfig();
-  notifyProgress('downloading', 20, 'Downloading analysis engine...');
+  notifyProgress('downloading', 20, '正在下载分析引擎…');
   void loadRuntime()
-    .then(() => notifyProgress('processing', 50, 'Initializing analysis engine...'))
+    .then(() => notifyProgress('processing', 50, '正在初始化分析引擎…'))
     .catch((error) => {
-      notifyProgress('error', 0, `Failed to load rizin.js: ${error instanceof Error ? error.message : String(error)}`);
+      notifyProgress('error', 0, `加载 rizin.js 失败：${error instanceof Error ? error.message : String(error)}`);
     });
 }
 
@@ -148,7 +148,7 @@ async function loadRuntime(): Promise<void> {
     }
   }
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`HTTP ${response.status} fetching rizin.js`);
+  if (!response.ok) throw new Error(`获取 rizin.js 时 HTTP ${response.status}`);
   const source = await response.text();
   // Stub importScripts so the sloppy-mode glue (which feature-detects it) finds a
   // callable. locateFile already pins the wasm to its own host.
@@ -218,7 +218,7 @@ async function dispatch(active: RizinSession, request: RizinRequest): Promise<Ri
 
 async function handleRequest(request: RizinRequest): Promise<void> {
   if (!session) {
-    post({ id: request.id, ok: false, error: 'Analysis session is not ready' });
+    post({ id: request.id, ok: false, error: '分析会话尚未就绪' });
     return;
   }
 

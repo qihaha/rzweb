@@ -32,7 +32,7 @@ const router = createHashRouter([
 ]);
 
 const container = document.getElementById('root');
-if (!container) throw new Error('Root element not found');
+if (!container) throw new Error('未找到根元素');
 
 createRoot(container).render(
   <ErrorBoundary FallbackComponent={ErrorFallback}>

@@ -84,12 +84,23 @@ type TabRuntime = {
 };
 
 const REVISION_LABEL: Record<string, string> = {
-  open: 'Open',
-  analysis: 'Analysis',
-  edits: 'Edits',
-  manual: 'Snapshot',
-  park: 'Park',
+  open: '打开',
+  analysis: '分析',
+  edits: '编辑',
+  manual: '手动快照',
+  park: '暂存',
 };
+
+const JOB_PHASE_LABEL: Record<string, string> = {
+  idle: '空闲',
+  analysis: '分析中',
+  cancelled: '已取消',
+  failed: '失败',
+};
+
+function formatJobPhase(phase: string): string {
+  return JOB_PHASE_LABEL[phase] ?? phase;
+}
 
 export default function AnalysisPage() {
   const [searchParams] = useSearchParams();
@@ -220,9 +231,9 @@ export default function AnalysisPage() {
     const unsubscribeJob = activeInstance.onJob((next) => {
       setJob(next);
       if (next.status === 'idle' && next.phase === 'idle') {
-        toast.success('Analysis complete');
+        toast.success('分析完成');
       } else if (next.status === 'failed') {
-        toast.error(next.message || 'Analysis failed');
+        toast.error(next.message || '分析失败');
       }
     });
 
@@ -275,7 +286,7 @@ export default function AnalysisPage() {
           if (!cancelled) {
             setLoadPhase('processing');
             setLoadProgress(78);
-            setLoadMessage('Opening binary...');
+            setLoadMessage('正在打开二进制文件…');
           }
           const promise = rz.open(file, {
             ioCache,
@@ -295,7 +306,7 @@ export default function AnalysisPage() {
             void rz.startAnalysis();
           }
           if (!cancelled) {
-            toast.success(rz.cacheHit ? 'Restored context' : 'Binary opened');
+            toast.success(rz.cacheHit ? '已恢复上下文' : '二进制文件已打开');
           }
         } else if (!entry.ready) {
           await entry.promise;
@@ -312,7 +323,7 @@ export default function AnalysisPage() {
           setError(String(error));
           setLoadPhase('error');
           setLoading(false);
-          toast.error(`Failed to load analysis engine: ${error}`);
+          toast.error(`加载分析引擎失败：${error}`);
         }
         return;
       }
@@ -434,7 +445,7 @@ export default function AnalysisPage() {
   const handleShowInHex = useCallback((vaddr: number) => {
     const offset = vaddrToOffset(vaddr, sections);
     if (offset == null) {
-      toast.error('That address is not in a file-backed section.');
+      toast.error('该地址不在文件映射的节区中。');
       return;
     }
     setHexTarget(offset);
@@ -448,7 +459,7 @@ export default function AnalysisPage() {
     await activeInstance.executeCommand(`afn ${safe} @ 0x${offset.toString(16)}`);
     setAnalysisRevision((v) => v + 1);
     if (selectedFunction && currentAddress > 0) void loadFunctionPresentation(currentAddress);
-    toast.success('Function renamed');
+    toast.success('函数已重命名');
   }, [activeInstance, selectedFunction, currentAddress, loadFunctionPresentation]);
 
   const handleSetComment = useCallback(async (addr: number, text: string) => {
@@ -456,7 +467,7 @@ export default function AnalysisPage() {
     const comment = text.trim().replace(/[\n\r@]/g, ' ');
     await activeInstance.executeCommand(comment ? `CC ${comment} @ 0x${addr.toString(16)}` : `CC- @ 0x${addr.toString(16)}`);
     if (currentAddress > 0) void loadFunctionPresentation(currentAddress);
-    toast.success(comment ? 'Comment set' : 'Comment removed');
+    toast.success(comment ? '注释已设置' : '注释已删除');
   }, [activeInstance, currentAddress, loadFunctionPresentation]);
 
   const handleFunctionSelectByAddress = handleSeekToCode;
@@ -493,9 +504,9 @@ export default function AnalysisPage() {
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      toast.success('Project saved');
+      toast.success('项目已保存');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Unable to save project.');
+      toast.error(error instanceof Error ? error.message : '无法保存项目。');
     } finally {
       setProjectAction(null);
     }
@@ -507,9 +518,9 @@ export default function AnalysisPage() {
     try {
       const next = await activeInstance.setWriteMode(!writeMode);
       setWriteMode(next);
-      toast.success(next ? 'Editing unlocked' : 'Editing locked');
+      toast.success(next ? '编辑已解锁' : '编辑已锁定');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not toggle editing');
+      toast.error(error instanceof Error ? error.message : '无法切换编辑状态');
     } finally {
       setTogglingWriteMode(false);
     }
@@ -536,9 +547,9 @@ export default function AnalysisPage() {
       link.remove();
       URL.revokeObjectURL(url);
       setIsDirty(false);
-      toast.success('Binary saved');
+      toast.success('二进制文件已保存');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not save binary');
+      toast.error(error instanceof Error ? error.message : '无法保存二进制文件');
     } finally {
       setExportingBinary(false);
     }
@@ -578,13 +589,13 @@ export default function AnalysisPage() {
           projectData: bundle.rzdb,
           artifactHash: ctx.artifactHash,
         });
-        toast.success('Project loaded');
+        toast.success('项目已加载');
         return;
       }
 
       // Rizin .rzdb: load it into the currently-open matching binary.
       if (!activeInstance) {
-        toast.error('Open a binary before loading this project.');
+        toast.error('加载项目前请先打开二进制文件。');
         return;
       }
       await activeInstance.importProject(bytes);
@@ -600,9 +611,9 @@ export default function AnalysisPage() {
       if (!Number.isNaN(seek)) {
         setCurrentAddress(seek);
       }
-      toast.success('Project loaded');
+      toast.success('项目已加载');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Unable to load project.');
+      toast.error(error instanceof Error ? error.message : '无法加载项目。');
     } finally {
       setProjectAction(null);
     }
@@ -657,7 +668,7 @@ export default function AnalysisPage() {
 
   const handleAddBinary = useCallback(() => {
     if (tabs.length >= maxTabs) {
-      toast.error(`Up to ${maxTabs} binaries can be open at once.`);
+      toast.error(`最多可同时打开 ${maxTabs} 个二进制文件。`);
       return;
     }
     addInputRef.current?.click();
@@ -680,7 +691,7 @@ export default function AnalysisPage() {
         artifactHash: ctx.artifactHash,
       });
     } catch {
-      toast.error('Unable to open the selected binary.');
+      toast.error('无法打开所选二进制文件。');
     }
   }, [parkActiveTab, openTab, analysisDepth]);
 
@@ -699,9 +710,9 @@ export default function AnalysisPage() {
     setSnapshotting(true);
     try {
       const ok = await activeInstance.checkpoint();
-      toast.success(ok ? 'Snapshot saved' : 'Snapshot failed');
+      toast.success(ok ? '快照已保存' : '快照保存失败');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Snapshot failed');
+      toast.error(error instanceof Error ? error.message : '快照保存失败');
     } finally {
       setSnapshotting(false);
     }
@@ -722,16 +733,16 @@ export default function AnalysisPage() {
     try {
       const rev = await getRevision(revisionId);
       if (!rev) {
-        toast.error('That snapshot is gone.');
+        toast.error('该快照已不存在。');
         return;
       }
       await activeInstance.importProject(rev.rzdb);
       setAnalysisReady(true);
       setAnalysisRevision((v) => v + 1);
       setRevisionList(await listRevisionMeta(activeTabId));
-      toast.success('Restored snapshot');
+      toast.success('快照已恢复');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Unable to restore snapshot.');
+      toast.error(error instanceof Error ? error.message : '无法恢复快照。');
     }
   }, [activeInstance, activeTabId]);
 
@@ -746,10 +757,10 @@ export default function AnalysisPage() {
           <TerminalIcon className="h-16 w-16 animate-pulse text-primary" />
         </div>
         <h2 className="mb-2 text-2xl font-semibold text-foreground">
-          {loadPhase === 'downloading' ? 'Loading analysis engine' : 'Opening binary'}
+          {loadPhase === 'downloading' ? '正在加载分析引擎' : '正在打开二进制文件'}
         </h2>
         <p className="mb-6 max-w-md text-center text-muted-foreground">
-          Analysis starts after this page opens. That worker stays busy until it finishes.
+          页面上方显示后即开始分析。该 worker 会一直忙碌到任务完成。
         </p>
         <div className="w-80"><Progress value={loadProgress} showValue /></div>
       </div>
@@ -777,7 +788,7 @@ export default function AnalysisPage() {
               <button
                 onClick={(e) => { e.stopPropagation(); handleCloseTab(tab.id); }}
                 className="ml-0.5 rounded p-0.5 opacity-0 hover:text-destructive group-hover:opacity-100"
-                title="Close tab"
+                title="关闭标签页"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -788,7 +799,7 @@ export default function AnalysisPage() {
             onClick={handleAddBinary}
             disabled={atTabLimit}
             className="ml-1 shrink-0 rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
-            title={atTabLimit ? `Limit of ${maxTabs} binaries reached` : 'Open another binary'}
+            title={atTabLimit ? `已达到 ${maxTabs} 个二进制文件的上限` : '打开另一个二进制文件'}
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -798,12 +809,12 @@ export default function AnalysisPage() {
             <Button variant="ghost" size="icon-sm" onClick={() => setSidebarOpen(!sidebarOpen)}>
               {sidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </Button>
-            <Button variant="ghost" size="icon-sm" onClick={handleGoHome} title="Back to Home">
+            <Button variant="ghost" size="icon-sm" onClick={handleGoHome} title="返回首页">
               <Home className="h-4 w-4" />
             </Button>
             <div className="hidden items-center gap-2 sm:flex">
               <TerminalIcon className="h-5 w-5 text-primary" />
-              <span className="text-sm font-bold tracking-tight text-foreground">Binary Analysis</span>
+              <span className="text-sm font-bold tracking-tight text-foreground">二进制分析</span>
             </div>
             <TerminalIcon className="h-5 w-5 text-primary sm:hidden" />
           </div>
@@ -831,7 +842,7 @@ export default function AnalysisPage() {
               size="icon-sm"
               onClick={handleToggleWriteMode}
               disabled={!activeInstance || togglingWriteMode}
-              title={writeMode ? 'Lock editing' : 'Unlock editing'}
+              title={writeMode ? '锁定编辑' : '解锁编辑'}
               className={cn(writeMode && 'text-amber-500 bg-amber-500/10')}
             >
               <Pencil className="h-4 w-4" />
@@ -841,7 +852,7 @@ export default function AnalysisPage() {
               size="icon-sm"
               onClick={handleExportBinary}
               disabled={!activeInstance || exportingBinary}
-              title="Save binary"
+              title="保存二进制文件"
               className="relative"
             >
               <Download className="h-4 w-4" />
@@ -854,7 +865,7 @@ export default function AnalysisPage() {
               size="icon-sm"
               onClick={handleSaveProject}
               disabled={!activeInstance || projectAction !== null}
-              title={projectAction === 'save' ? 'Saving project' : 'Save project'}
+              title={projectAction === 'save' ? '正在保存项目' : '保存项目'}
             >
               <Save className="h-4 w-4" />
             </Button>
@@ -863,7 +874,7 @@ export default function AnalysisPage() {
               size="icon-sm"
               onClick={() => void handleSnapshot()}
               disabled={!activeInstance || snapshotting}
-              title="Snapshot this context"
+              title="为当前上下文创建快照"
             >
               <Camera className="h-4 w-4" />
             </Button>
@@ -872,7 +883,7 @@ export default function AnalysisPage() {
               size="icon-sm"
               onClick={() => void handleOpenHistory()}
               disabled={!activeInstance}
-              title="Context history"
+              title="上下文历史"
             >
               <History className="h-4 w-4" />
             </Button>
@@ -881,14 +892,14 @@ export default function AnalysisPage() {
               size="icon-sm"
               onClick={handleLoadProjectClick}
               disabled={!activeInstance || projectAction !== null}
-              title={projectAction === 'load' ? 'Loading project' : 'Load .rzdb project'}
+              title={projectAction === 'load' ? '正在加载项目' : '加载 .rzdb 项目'}
             >
               <FolderOpen className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="icon-sm" onClick={() => setSettingsDialogOpen(true)} title="Settings">
+            <Button variant="ghost" size="icon-sm" onClick={() => setSettingsDialogOpen(true)} title="设置">
               <Settings className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="icon-sm" onClick={handleGoHome} title="Exit">
+            <Button variant="ghost" size="icon-sm" onClick={handleGoHome} title="退出">
               <X className="h-4 w-4 text-destructive" />
             </Button>
           </div>
@@ -899,46 +910,46 @@ export default function AnalysisPage() {
             <div className="overflow-x-auto scrollbar-hidden">
               <TabsList className="h-9 min-w-max justify-start bg-muted/50">
                 <TabsTrigger value="terminal" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <TerminalIcon className="h-3.5 w-3.5" /><span>Terminal</span>
+                  <TerminalIcon className="h-3.5 w-3.5" /><span>终端</span>
                 </TabsTrigger>
                 <TabsTrigger value="disasm" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <Code className="h-3.5 w-3.5" /><span>Disasm</span>
+                  <Code className="h-3.5 w-3.5" /><span>反汇编</span>
                 </TabsTrigger>
                 <TabsTrigger value="decompiler" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <Braces className="h-3.5 w-3.5" /><span>Decompiler</span>
+                  <Braces className="h-3.5 w-3.5" /><span>反编译</span>
                 </TabsTrigger>
                 <TabsTrigger value="hex" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <Layout className="h-3.5 w-3.5" /><span>Hex</span>
+                  <Layout className="h-3.5 w-3.5" /><span>十六进制</span>
                 </TabsTrigger>
                 <TabsTrigger value="strings" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <Quote className="h-3.5 w-3.5" /><span>Strings</span>
+                  <Quote className="h-3.5 w-3.5" /><span>字符串</span>
                 </TabsTrigger>
                 <TabsTrigger value="graph" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <Share2 className="h-3.5 w-3.5" /><span>Graph</span>
+                  <Share2 className="h-3.5 w-3.5" /><span>图</span>
                 </TabsTrigger>
                 <TabsTrigger value="xrefs" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <ArrowLeftRight className="h-3.5 w-3.5" /><span>Xrefs</span>
+                  <ArrowLeftRight className="h-3.5 w-3.5" /><span>交叉引用</span>
                 </TabsTrigger>
                 <TabsTrigger value="scripts" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <ScrollText className="h-3.5 w-3.5" /><span>Scripts</span>
+                  <ScrollText className="h-3.5 w-3.5" /><span>脚本</span>
                 </TabsTrigger>
                 <TabsTrigger value="flags" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <Flag className="h-3.5 w-3.5" /><span>Flags</span>
+                  <Flag className="h-3.5 w-3.5" /><span>标记</span>
                 </TabsTrigger>
                 <TabsTrigger value="callgraph" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <Network className="h-3.5 w-3.5" /><span>Call Graph</span>
+                  <Network className="h-3.5 w-3.5" /><span>调用图</span>
                 </TabsTrigger>
                 <TabsTrigger value="imports" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <Package className="h-3.5 w-3.5" /><span>Imports</span>
+                  <Package className="h-3.5 w-3.5" /><span>导入</span>
                 </TabsTrigger>
                 <TabsTrigger value="exports" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <ArrowUpRight className="h-3.5 w-3.5" /><span>Exports</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" /><span>导出</span>
                 </TabsTrigger>
                 <TabsTrigger value="sections" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <Layers className="h-3.5 w-3.5" /><span>Sections</span>
+                  <Layers className="h-3.5 w-3.5" /><span>节区</span>
                 </TabsTrigger>
                 <TabsTrigger value="info" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3">
-                  <Info className="h-3.5 w-3.5" /><span>Info</span>
+                  <Info className="h-3.5 w-3.5" /><span>信息</span>
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -951,12 +962,12 @@ export default function AnalysisPage() {
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-foreground">{job.message}</p>
             <p className="mt-0.5 text-[10px] text-muted-foreground">
-              Cancel only works between stages. Mid-aaa on this worker cannot be interrupted.
+              取消仅在阶段之间生效，分析命令执行过程中无法中断。
             </p>
             <div className="mt-1 w-full max-w-md"><Progress value={job.progress} /></div>
           </div>
           <Button variant="outline" size="sm" onClick={handleCancelJob}>
-            Cancel
+            取消
           </Button>
         </div>
       )}
@@ -1021,7 +1032,7 @@ export default function AnalysisPage() {
             <div className="h-full relative bg-[#0f172a]">
               {(!analysisReady || isLoading) && sessionReady && (
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/80">
-                  <p className="text-sm text-muted-foreground">Opening this binary...</p>
+                  <p className="text-sm text-muted-foreground">正在打开此二进制文件…</p>
                   <div className="w-64"><Progress value={loadProgress} /></div>
                 </div>
               )}
@@ -1037,14 +1048,14 @@ export default function AnalysisPage() {
                 <div className="h-full">
                   {isLoadingDisasm ? (
                     <div className="flex h-full items-center justify-center text-muted-foreground">
-                      Loading disassembly...
+                      正在加载反汇编…
                     </div>
                   ) : disasmLines.length > 0 ? (
                     <DisassemblyView lines={disasmLines} onNavigate={setCurrentAddress} onComment={handleSetComment} onShowInHex={handleShowInHex} />
                   ) : (
                     <div className="flex h-full flex-col items-center justify-center text-muted-foreground gap-4">
                       <Code className="h-12 w-12 opacity-30" />
-                      <p>Select a function from the sidebar to view disassembly</p>
+                      <p>从侧边栏选择一个函数以查看反汇编</p>
                     </div>
                   )}
                 </div>
@@ -1057,7 +1068,7 @@ export default function AnalysisPage() {
               {currentView === 'flags' && activeInstance && <FlagsView rizin={activeInstance} onSeek={handleSeekToCode} />}
               {currentView === 'callgraph' && activeInstance && <CallGraphView rizin={activeInstance} address={currentAddress} onSeek={handleFunctionSelectByAddress} />}
               {currentView === 'scripts' && activeInstance && (
-                <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-muted-foreground">Loading editor...</div>}>
+                <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-muted-foreground">正在加载编辑器…</div>}>
                   <ScriptsView rizin={activeInstance} />
                 </Suspense>
               )}
@@ -1074,11 +1085,11 @@ export default function AnalysisPage() {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <div className="flex items-center gap-1.5">
             <div className={cn("h-2 w-2 rounded-full", activeInstance ? "bg-green-500" : "bg-muted")} />
-            {activeInstance ? "Ready" : "Loading"}
+            {activeInstance ? "就绪" : "正在加载"}
           </div>
           <div className="tabular-nums">0x{currentAddress.toString(16).padStart(8, '0')}</div>
           {selectedFunction && <div className="text-primary">{selectedFunction}</div>}
-          {job?.status === 'analyzing' && <div className="text-amber-500">{job.phase}</div>}
+          {job?.status === 'analyzing' && <div className="text-amber-500">{formatJobPhase(job.phase)}</div>}
         </div>
       </footer>
 
@@ -1094,20 +1105,20 @@ export default function AnalysisPage() {
       <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Context history</DialogTitle>
+            <DialogTitle>上下文历史</DialogTitle>
             <DialogDescription>
-              Restoring a snapshot applies that .rzdb onto the open file and writes a new child revision.
+              恢复快照会将对应的 .rzdb 应用到当前文件，并生成一个新的子版本。
             </DialogDescription>
           </DialogHeader>
           <div className="max-h-80 space-y-2 overflow-auto">
             {revisionList.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No snapshots yet.</p>
+              <p className="text-sm text-muted-foreground">暂无快照。</p>
             ) : (
               revisionList.map((rev) => (
                 <div key={rev.id} className="flex items-center justify-between gap-2 rounded border border-border px-3 py-2">
                   <div className="min-w-0">
                     <p className="text-xs font-medium">{REVISION_LABEL[rev.reason] ?? rev.reason}</p>
-                    <p className="text-[10px] text-muted-foreground">{new Date(rev.createdAt).toLocaleString()}</p>
+                    <p className="text-[10px] text-muted-foreground">{new Date(rev.createdAt).toLocaleString('zh-CN')}</p>
                   </div>
                   <Button
                     variant="outline"
@@ -1115,7 +1126,7 @@ export default function AnalysisPage() {
                     onClick={() => void handleRestoreRevision(rev.id)}
                     disabled={job?.status === 'analyzing'}
                   >
-                    Restore
+                    恢复
                   </Button>
                 </div>
               ))

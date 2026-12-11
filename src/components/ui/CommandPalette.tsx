@@ -133,7 +133,13 @@ export function CommandPalette({ functions = [], strings = [], onSeek, onSelectF
     close();
   };
 
-  const showSettings = !isCommand && (!trimmed || fuzzyScore(trimmed, 'open settings') >= 0 || fuzzyScore(trimmed, 'keyboard shortcuts') >= 0);
+  const showSettings = !isCommand && (
+    !trimmed ||
+    fuzzyScore(trimmed, 'open settings') >= 0 ||
+    fuzzyScore(trimmed, '设置') >= 0 ||
+    fuzzyScore(trimmed, 'keyboard shortcuts') >= 0 ||
+    fuzzyScore(trimmed, '快捷键') >= 0
+  );
   const hasAny =
     (isCommand ? commandText.length > 0 : false) ||
     seekAddr !== null ||
@@ -154,35 +160,35 @@ export function CommandPalette({ functions = [], strings = [], onSeek, onSelectF
             <Command.Input
               value={query}
               onValueChange={setQuery}
-              placeholder="Search functions, seek 0x..., or > run a command"
+              placeholder="搜索函数、跳转 0x...，或输入 > 运行命令"
               className="flex h-12 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
               autoFocus
             />
           </div>
           <Command.List className="max-h-[320px] overflow-y-auto overflow-x-hidden p-2 scrollbar-thin">
-            {!hasAny && <div className="py-6 text-center text-sm text-muted-foreground">No results found.</div>}
+            {!hasAny && <div className="py-6 text-center text-sm text-muted-foreground">未找到结果。</div>}
 
             {isCommand && commandText && onRunCommand && (
-              <Command.Group heading="Commands" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+              <Command.Group heading="命令" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                 <CommandItem value="run-command" onSelect={runCommand}>
                   <ChevronRight className="mr-2 h-4 w-4 text-primary" />
                   <span className="font-mono">{commandText}</span>
-                  <CommandShortcut>Run</CommandShortcut>
+                  <CommandShortcut>运行</CommandShortcut>
                 </CommandItem>
               </Command.Group>
             )}
 
             {seekAddr !== null && (
-              <Command.Group heading="Seek" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+              <Command.Group heading="跳转" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                 <CommandItem value="seek" onSelect={() => seekTo(seekAddr)}>
                   <Hash className="mr-2 h-4 w-4" />
-                  <span>Seek to <span className="font-mono text-code-address">{formatAddressShort(seekAddr)}</span></span>
+                  <span>跳转到 <span className="font-mono text-code-address">{formatAddressShort(seekAddr)}</span></span>
                 </CommandItem>
               </Command.Group>
             )}
 
             {fnMatches.length > 0 && (
-              <Command.Group heading="Functions" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+              <Command.Group heading="函数" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                 {fnMatches.map((fn) => (
                   <CommandItem key={`fn-${fn.offset}-${fn.name}`} value={`fn-${fn.offset}-${fn.name}`} onSelect={() => selectFunction(fn)}>
                     <FunctionSquare className="mr-2 h-4 w-4 shrink-0" />
@@ -194,7 +200,7 @@ export function CommandPalette({ functions = [], strings = [], onSeek, onSelectF
             )}
 
             {strMatches.length > 0 && (
-              <Command.Group heading="Strings" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+              <Command.Group heading="字符串" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                 {strMatches.map((str, index) => (
                   <CommandItem key={`str-${str.vaddr}-${index}`} value={`str-${str.vaddr}-${index}`} onSelect={() => seekTo(str.vaddr)}>
                     <Quote className="mr-2 h-4 w-4 shrink-0" />
@@ -206,7 +212,7 @@ export function CommandPalette({ functions = [], strings = [], onSeek, onSelectF
             )}
 
             {navMatches.length > 0 && (
-              <Command.Group heading="Navigation" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+              <Command.Group heading="导航" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                 {navMatches.map(({ view, label, alt }) => {
                   const Icon = VIEW_ICONS[view];
                   return (
@@ -221,24 +227,24 @@ export function CommandPalette({ functions = [], strings = [], onSeek, onSelectF
             )}
 
             {showSettings && (
-              <Command.Group heading="Settings & Info" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+              <Command.Group heading="设置与信息" className="px-2 py-1.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                 <CommandItem value="settings" onSelect={() => { setSettingsDialogOpen(true); close(); }}>
                   <Settings className="mr-2 h-4 w-4" />
-                  <span>Open Settings</span>
+                  <span>打开设置</span>
                   <CommandShortcut>{MOD_KEY},</CommandShortcut>
                 </CommandItem>
                 <CommandItem value="shortcuts" onSelect={() => { setShortcutsDialogOpen(true); close(); }}>
                   <Keyboard className="mr-2 h-4 w-4" />
-                  <span>Keyboard Shortcuts</span>
+                  <span>键盘快捷键</span>
                   <CommandShortcut>{MOD_KEY}/</CommandShortcut>
                 </CommandItem>
               </Command.Group>
             )}
           </Command.List>
           <div className="border-t border-border px-3 py-2 text-[10px] text-muted-foreground flex items-center gap-3">
-            <span><span className="font-mono text-foreground">0x...</span> seek</span>
-            <span><span className="font-mono text-foreground">&gt;</span> run command</span>
-            <span><span className="font-mono text-foreground">Enter</span> select</span>
+            <span><span className="font-mono text-foreground">0x...</span> 跳转</span>
+            <span><span className="font-mono text-foreground">&gt;</span> 运行命令</span>
+            <span><span className="font-mono text-foreground">Enter</span> 选择</span>
           </div>
         </Command>
       </div>

@@ -554,17 +554,17 @@ export class RizinSession {
     let truncated = false;
 
     if (output.length > maxOutputBytes) {
-      output = `${output.slice(0, maxOutputBytes)}\n[output truncated at ${formatBytes(maxOutputBytes)}]`;
+      output = `${output.slice(0, maxOutputBytes)}\n[输出已在 ${formatBytes(maxOutputBytes)} 处截断]`;
       truncated = true;
 
       if (!options.suppressNotice) {
-        const label = options.commandLabel || 'Command output';
+        const label = options.commandLabel || '命令输出';
         const limitLabel = formatBytes(maxOutputBytes);
         this.emitNotice({
           severity: 'error',
           code: 'output-truncated',
-          message: `${label} exceeded ${limitLabel} and was truncated.`,
-          detail: 'Increase Max Output Size in Settings for larger binaries or verbose commands.',
+          message: `${label} 超过 ${limitLabel}，已截断。`,
+          detail: '如需处理更大的二进制文件或更详细的命令，可在设置中调高“命令最大输出”。',
         });
       }
     }
@@ -597,7 +597,7 @@ export class RizinSession {
         this.emitNotice({
           severity: 'error',
           code: 'native-command-failed',
-          message: options.commandLabel || 'Command execution failed.',
+          message: options.commandLabel || '命令执行失败。',
           detail: detail || (error instanceof Error ? error.message : String(error)),
         });
       }
@@ -639,8 +639,8 @@ export class RizinSession {
       this.emitNotice({
         severity: 'warning',
         code: 'native-session-unavailable',
-        message: 'Persistent native session is unavailable. Falling back to compatibility mode.',
-        detail: 'Disassembly and graph views still work, but switching functions will stay slower until the native session API opens successfully.',
+        message: '持久原生会话不可用，正在回退到兼容模式。',
+        detail: '反汇编和图表视图仍可使用，但在原生会话 API 成功打开之前，切换函数会更慢。',
       });
       return false;
     }
@@ -657,8 +657,8 @@ export class RizinSession {
       this.emitNotice({
         severity: 'warning',
         code: 'native-session-open-failed',
-        message: 'Persistent native session could not open this binary. Falling back to command invocations.',
-        detail: detail || 'The WebAssembly module does not expose the native session API yet.',
+        message: '持久原生会话无法打开此二进制文件，正在回退到命令调用方式。',
+        detail: detail || '该 WebAssembly 模块尚未提供原生会话 API。',
       });
       this.nativeApi = null;
       this.nativeSessionId = null;
@@ -678,7 +678,7 @@ export class RizinSession {
   private applyDisplayDefaults(): void {
     this.runNativeCommand(
       'e scr.color=3;e scr.color.args=true;e scr.color.bytes=true;e scr.interactive=false;e scr.prompt=false;e scr.utf8=false;e scr.utf8.curvy=false;e log.level=0;e scr.pager=',
-      { context: 'metadata', commandLabel: 'Native bootstrap', suppressNotice: true }
+      { context: 'metadata', commandLabel: '原生引导', suppressNotice: true }
     );
   }
 
@@ -702,8 +702,8 @@ export class RizinSession {
       this.emitNotice({
         severity: 'warning',
         code: 'apply-project-failed',
-        message: 'Could not apply the saved project onto the open binary.',
-        detail: this.getNativeLastError() || 'The native project apply call returned failure.',
+        message: '无法将已保存的项目应用到当前打开的二进制文件。',
+        detail: this.getNativeLastError() || '原生项目应用调用返回失败。',
       });
       return false;
     }
@@ -711,8 +711,8 @@ export class RizinSession {
     this.emitNotice({
       severity: 'info',
       code: 'apply-project-unavailable',
-      message: 'This build cannot apply a project onto an open file. Using path-based load instead.',
-      detail: 'Use a runtime build that supports applying projects, then try again.',
+      message: '此构建无法将项目应用到已打开的文件，改用基于路径的加载方式。',
+      detail: '请使用支持应用项目的运行时构建后重试。',
     });
     const loaded = this.nativeApi.loadProject(this.nativeSessionId, this.projectPath, 1);
     if (loaded) {
@@ -736,12 +736,12 @@ export class RizinSession {
 
   async exportProject(): Promise<Uint8Array> {
     if (!this._isOpen || !this.file) {
-      throw new Error('Open a binary before saving a project.');
+      throw new Error('请先打开二进制文件再保存项目。');
     }
 
     const data = await this.persistNativeProject();
     if (!data || data.byteLength === 0) {
-      throw new Error(this.getNativeLastError() || 'The analysis engine did not produce project data for this binary.');
+      throw new Error(this.getNativeLastError() || '分析引擎未为此二进制文件生成项目数据。');
     }
     // Wrap the rzdb together with the binary so the saved file reopens cold. A
     // bare rzdb only stores the binary's path, not its bytes.
@@ -750,7 +750,7 @@ export class RizinSession {
 
   async importProject(projectData: Uint8Array): Promise<void> {
     if (!projectData || projectData.byteLength === 0) {
-      throw new Error('The selected project file is empty.');
+      throw new Error('所选项目文件为空。');
     }
 
     // Self-contained project bundle: cold-open the embedded binary and restore the
@@ -764,11 +764,11 @@ export class RizinSession {
     // Raw Rizin .rzdb: it references the binary by path, so the matching binary
     // must already be open for the project to resolve.
     if (!this._isOpen || !this.file) {
-      throw new Error('Open the matching binary first, then load this project, or open a self-contained project file.');
+      throw new Error('请先打开匹配的二进制文件再加载此项目，或打开自包含的项目文件。');
     }
 
     if (!this.restoreNativeProject(projectData)) {
-      throw new Error(this.getNativeLastError() || 'The analysis engine could not load this project into the current binary.');
+      throw new Error(this.getNativeLastError() || '分析引擎无法将此项目加载到当前二进制文件。');
     }
 
     this.analysisCompleted = true;
@@ -795,10 +795,10 @@ export class RizinSession {
   // Reopen the file read-write or read-only without losing analysis.
   setWriteMode(enable: boolean): boolean {
     if (!this._isOpen || !this.file) {
-      throw new Error('Open a binary before toggling write mode.');
+      throw new Error('请先打开二进制文件再切换写入模式。');
     }
     if (!this.hasNativeSession() || !this.nativeApi || this.nativeSessionId == null) {
-      throw new Error('Write mode needs the native session API, which is unavailable in this build.');
+      throw new Error('写入模式需要原生会话 API，但此构建不可用。');
     }
 
     if (this.nativeApi.setWriteMode) {
@@ -807,7 +807,7 @@ export class RizinSession {
       // oo+ is read-write, oo is read-only.
       this.runNativeCommand(enable ? 'oo+' : 'oo', {
         context: 'metadata',
-        commandLabel: 'Toggle write mode',
+        commandLabel: '切换写入模式',
         suppressNotice: true,
       });
     }
@@ -861,15 +861,15 @@ export class RizinSession {
   patchFile(offset: number, hex: string): { ok: boolean; error?: string } {
     const clean = hex.replace(/[^0-9a-fA-F]/g, '');
     if (clean.length === 0 || clean.length % 2 !== 0) {
-      return { ok: false, error: 'Enter an even number of hex digits.' };
+      return { ok: false, error: '请输入偶数个十六进制数字。' };
     }
-    if (!this.fileImage) return { ok: false, error: 'No binary is open.' };
+    if (!this.fileImage) return { ok: false, error: '未打开任何二进制文件。' };
     const bytes = new Uint8Array(clean.length / 2);
     for (let i = 0; i < bytes.length; i++) {
       bytes[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
     }
     if (offset < 0 || offset + bytes.length > this.fileImage.length) {
-      return { ok: false, error: 'Patch is out of range.' };
+      return { ok: false, error: '补丁超出范围。' };
     }
     this.fileImage.set(bytes, offset);
     this.dirty = true;
@@ -879,12 +879,12 @@ export class RizinSession {
   // Returns the edited raw file. Merges in any terminal write-cache edits.
   async exportBinary(): Promise<{ data: Uint8Array; name: string }> {
     if (!this.file || !this.fileImage) {
-      throw new Error('Open a binary before exporting it.');
+      throw new Error('请先打开二进制文件再导出。');
     }
     const merged = new Uint8Array(this.fileImage);
     if (this.hasNativeSession() && this.nativeApi && this.nativeSessionId != null) {
       if (this.nativeApi.commitChanges) this.nativeApi.commitChanges(this.nativeSessionId);
-      else this.runNativeCommand('wci', { context: 'metadata', commandLabel: 'Commit changes', suppressNotice: true });
+      else this.runNativeCommand('wci', { context: 'metadata', commandLabel: '提交更改', suppressNotice: true });
       const rizinBytes = this.filePath ? readFsBytes(this.module, this.filePath) : null;
       const orig = this.file.data;
       if (rizinBytes && rizinBytes.length === orig.length) {
@@ -905,7 +905,7 @@ export class RizinSession {
     const runCmd = (command: unknown): string => {
       const result = this.runNativeCommand(String(command ?? ''), {
         context: 'command',
-        commandLabel: 'Script',
+        commandLabel: '脚本',
         suppressNotice: true,
       });
       return this.stripAnsi(result.output);
@@ -932,10 +932,10 @@ export class RizinSession {
 
   runScript(source: string, language: 'rz' | 'js'): { output: string; error?: string } {
     if (!this._isOpen || !this.file) {
-      return { output: '', error: 'Open a binary before running a script.' };
+      return { output: '', error: '请先打开二进制文件再运行脚本。' };
     }
     if (!this.hasNativeSession()) {
-      return { output: '', error: 'Scripting needs the native session API.' };
+      return { output: '', error: '脚本功能需要原生会话 API。' };
     }
 
     if (language === 'rz') {
@@ -943,11 +943,11 @@ export class RizinSession {
       try {
         this.module.FS.writeFile(path, source);
       } catch {
-        return { output: '', error: 'Could not stage the script.' };
+        return { output: '', error: '无法暂存脚本。' };
       }
       const result = this.runNativeCommand(`. ${path}`, {
         context: 'command',
-        commandLabel: 'Run script',
+        commandLabel: '运行脚本',
         suppressNotice: true,
       });
       try {
@@ -1683,8 +1683,8 @@ export class RizinSession {
       this.emitNotice({
         severity: 'error',
         code: 'metadata-unavailable',
-        message: `${label} could not be fully loaded within the current output limit.`,
-        detail: 'Increase Max Output Size in Settings and reopen the binary to index this view completely.',
+        message: `${label} 在当前输出上限内未能完整加载。`,
+        detail: '请在设置中调高“命令最大输出”，然后重新打开二进制文件以完整索引此视图。',
       });
     }
 
@@ -1718,17 +1718,17 @@ export class RizinSession {
     let truncated = false;
 
     const sections: Array<{ key: string; commands: string[]; label: string }> = [
-      { key: 'overview', commands: ['ij'], label: 'Binary overview' },
-      { key: 'binaryInfo', commands: ['iIj'], label: 'Binary info' },
-      { key: 'entries', commands: ['iej'], label: 'Entrypoints' },
-      { key: 'initFini', commands: ['ieej'], label: 'Init/Fini' },
-      { key: 'headerFields', commands: ['ihj'], label: 'Header fields' },
-      { key: 'libraries', commands: ['ilj'], label: 'Libraries' },
-      { key: 'mainAddress', commands: ['iMj'], label: 'Main address' },
-      { key: 'segments', commands: ['iSSj'], label: 'Segments' },
-      { key: 'hashes', commands: ['iTj'], label: 'Hashes' },
-      { key: 'versionInfo', commands: ['iVj'], label: 'Version info' },
-      { key: 'relocations', commands: ['irj'], label: 'Relocations' },
+      { key: 'overview', commands: ['ij'], label: '二进制概览' },
+      { key: 'binaryInfo', commands: ['iIj'], label: '二进制信息' },
+      { key: 'entries', commands: ['iej'], label: '入口点' },
+      { key: 'initFini', commands: ['ieej'], label: '初始化/终止' },
+      { key: 'headerFields', commands: ['ihj'], label: '头部字段' },
+      { key: 'libraries', commands: ['ilj'], label: '库' },
+      { key: 'mainAddress', commands: ['iMj'], label: '主地址' },
+      { key: 'segments', commands: ['iSSj'], label: '段' },
+      { key: 'hashes', commands: ['iTj'], label: '哈希' },
+      { key: 'versionInfo', commands: ['iVj'], label: '版本信息' },
+      { key: 'relocations', commands: ['irj'], label: '重定位' },
     ];
 
     for (const section of sections) {
@@ -1884,7 +1884,7 @@ export class RizinSession {
       const result = this.loadArrayIntoAnalysis(
         'functions',
         functionCommands,
-        'Functions'
+        '函数'
       );
       changed = changed || result.loaded;
       truncated = truncated || result.truncated;
@@ -1892,28 +1892,28 @@ export class RizinSession {
     }
 
     if (plan.refreshStrings) {
-      const result = this.loadArrayIntoAnalysis('strings', ['izzj', 'izj'], 'Strings');
+      const result = this.loadArrayIntoAnalysis('strings', ['izzj', 'izj'], '字符串');
       changed = changed || result.loaded;
       truncated = truncated || result.truncated;
       await this.yield();
     }
 
     if (plan.refreshImports) {
-      const result = this.loadArrayIntoAnalysis('imports', ['iij'], 'Imports');
+      const result = this.loadArrayIntoAnalysis('imports', ['iij'], '导入');
       changed = changed || result.loaded;
       truncated = truncated || result.truncated;
       await this.yield();
     }
 
     if (plan.refreshExports) {
-      const result = this.loadArrayIntoAnalysis('exports', ['iEj'], 'Exports');
+      const result = this.loadArrayIntoAnalysis('exports', ['iEj'], '导出');
       changed = changed || result.loaded;
       truncated = truncated || result.truncated;
       await this.yield();
     }
 
     if (plan.refreshSections) {
-      const result = this.loadArrayIntoAnalysis('sections', ['iSj'], 'Sections');
+      const result = this.loadArrayIntoAnalysis('sections', ['iSj'], '节区');
       changed = changed || result.loaded;
       truncated = truncated || result.truncated;
       await this.yield();
@@ -2093,8 +2093,8 @@ export class RizinSession {
       this.emitNotice({
         severity: 'warning',
         code: 'large-binary',
-        message: `Large binary (${formatBytes(file.data.length)}). Analysis will occupy this worker.`,
-        detail: 'Analysis runs in this tab\'s WebAssembly worker. The page opens first. That worker stays busy until the job finishes.',
+        message: `大型二进制文件（${formatBytes(file.data.length)}）。分析将占用此 worker。`,
+        detail: '分析在此标签页的 WebAssembly worker 中运行。页面会先打开，该 worker 会一直忙碌到任务完成。',
       });
     }
 
@@ -2103,7 +2103,7 @@ export class RizinSession {
         this.emitNotice({
           severity: 'warning',
           code: 'auto-analysis-disabled',
-          message: 'Auto-analysis is disabled. Function and graph views stay empty until you run aa, aaa, or aaaa.',
+          message: '自动分析已禁用。在你运行 aa、aaa 或 aaaa 之前，函数和图表视图将保持为空。',
         });
       }
       const refreshResult = await this.refreshAnalysisData({
@@ -2126,7 +2126,7 @@ export class RizinSession {
     if (nativeSessionReady) {
       const analysisResult = this.runNativeCommand(this.getConfiguredAnalysisCommand(), {
         context: 'analysis',
-        commandLabel: 'Initial analysis',
+        commandLabel: '初始分析',
         suppressNotice: true,
       });
       truncated = truncated || analysisResult.truncated;
@@ -2136,7 +2136,7 @@ export class RizinSession {
       const functionsResult = this.loadArrayIntoAnalysis(
         'functions',
         [`${this.getConfiguredAnalysisCommand()};aflj`],
-        'Functions'
+        '函数'
       );
       truncated = truncated || functionsResult.truncated;
       this.analysisCompleted = true;
@@ -2144,8 +2144,8 @@ export class RizinSession {
         this.emitNotice({
           severity: 'warning',
           code: 'functions-unavailable',
-          message: 'Function analysis did not populate during startup.',
-          detail: 'The binary is open, but function indexing could not be parsed from the current WASM run.',
+          message: '启动过程中函数分析未产生结果。',
+          detail: '二进制文件已打开，但无法从当前 WASM 运行中解析函数索引。',
         });
       }
       await this.yield();
@@ -2170,7 +2170,7 @@ export class RizinSession {
 
   async executeCommand(command: string): Promise<string> {
     if (!this._isOpen || !this.file) {
-      return 'Error: No file loaded';
+      return '错误：未加载文件';
     }
 
     return new Promise<string>((resolve, reject) => {
@@ -2337,12 +2337,12 @@ export class RizinSession {
     const addr = `0x${Math.max(0, Math.floor(address)).toString(16)}`;
     const toRaw = this.runSessionCommand(`axtj @ ${addr}`, {
       context: 'metadata',
-      commandLabel: 'Xrefs to',
+      commandLabel: '入站交叉引用',
       suppressNotice: true,
     });
     const fromRaw = this.runSessionCommand(`axfj @ ${addr}`, {
       context: 'metadata',
-      commandLabel: 'Xrefs from',
+      commandLabel: '出站交叉引用',
       suppressNotice: true,
     });
     const instruction = assembleInstructionXrefs(
@@ -2353,7 +2353,7 @@ export class RizinSession {
     if (instruction.to.length === 0 && instruction.from.length === 0) {
       return emptyXrefs(
         'instruction',
-        'No cross-references at this address. Run aa or aaa if analysis is still shallow.'
+        '此地址没有交叉引用。如果分析尚浅，请运行 aa 或 aaa。'
       );
     }
     return this.finishXrefs(instruction, functions);
@@ -2375,7 +2375,7 @@ export class RizinSession {
     const addr = `0x${Math.max(0, Math.floor(address)).toString(16)}`;
     const raw = this.runSessionCommand(`s ${addr}; agc json`, {
       context: 'metadata',
-      commandLabel: 'Function callgraph',
+      commandLabel: '函数调用图',
       suppressNotice: true,
       maxOutputBytes: 2 * 1024 * 1024,
     });
@@ -2401,7 +2401,7 @@ export class RizinSession {
     if (cmd) {
       const result = this.runSessionCommand(`${cmd} @ ${addr}`, {
         context: 'command',
-        commandLabel: 'Decompile',
+        commandLabel: '反编译',
         suppressNotice: true,
       });
       const code = this.stripAnsi(result.output).trim();
@@ -2430,7 +2430,7 @@ export class RizinSession {
     const restore = 'e asm.pseudo=false;e asm.offset=true;e asm.bytes=true;e asm.lines=true;e asm.xrefs=true';
     const result = this.runSessionCommand(`${setup};pdf @ ${addr};${restore}`, {
       context: 'command',
-      commandLabel: 'Decompile',
+      commandLabel: '反编译',
       suppressNotice: true,
     });
     return this.stripAnsi(result.output).trim();
@@ -2459,7 +2459,7 @@ export class RizinSession {
       contextId,
       phase: 'analysis',
       progress: 5,
-      message: 'Starting analysis',
+      message: '正在开始分析',
       status: 'analyzing',
     });
     if (this.runtimeConfig.contextId) {
@@ -2475,7 +2475,7 @@ export class RizinSession {
           contextId,
           phase: cmd,
           progress: Math.round(((i + 0.2) / stages.length) * 100),
-          message: `Running ${cmd}. This worker stays busy until it finishes.`,
+          message: `正在运行 ${cmd}。此 worker 会一直忙碌到它完成。`,
           status: 'analyzing',
         });
         this.runNativeCommand(cmd, {
@@ -2503,7 +2503,7 @@ export class RizinSession {
         contextId,
         phase: this.analysisCancelRequested ? 'cancelled' : 'idle',
         progress: 100,
-        message: this.analysisCancelRequested ? 'Analysis cancelled between stages' : 'Analysis complete',
+        message: this.analysisCancelRequested ? '分析已在阶段之间取消' : '分析完成',
         status: 'idle',
       };
       this.emitJob(done);
@@ -2534,7 +2534,7 @@ export class RizinSession {
     if (this.currentJob) {
       this.currentJob = {
         ...this.currentJob,
-        message: 'Cancel requested. Takes effect after the current analysis command.',
+        message: '已请求取消。将在当前分析命令结束后生效。',
       };
       this.emit({ event: 'job', job: this.currentJob });
     }

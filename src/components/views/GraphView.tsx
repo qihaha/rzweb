@@ -209,9 +209,9 @@ export function GraphView({
       <div className={cn('flex flex-col h-full w-full items-center justify-center bg-background text-muted-foreground gap-4', className)}>
         <Share2 className="h-12 w-12 opacity-30" />
         <div className="text-center space-y-2">
-          <p className="text-sm">No graph data available</p>
+          <p className="text-sm">无可用图数据</p>
           <p className="text-xs opacity-70">
-            {emptyHint ?? (variant === 'call' ? 'Select a function to view its call neighborhood.' : 'Select a function to view its control flow graph.')}
+            {emptyHint ?? (variant === 'call' ? '选择一个函数以查看其调用邻域。' : '选择一个函数以查看其控制流图。')}
           </p>
         </div>
       </div>
@@ -226,8 +226,8 @@ export function GraphView({
         <div className="absolute inset-0 flex items-center justify-center bg-background/90 p-6 text-center text-sm text-muted-foreground">
           <div className="max-w-sm space-y-2">
             <AlertTriangle className="mx-auto h-8 w-8 text-amber-500" />
-            <p>This graph has {nodes.length} nodes and would freeze the browser if laid out.</p>
-            <p className="text-xs">Narrow the selection or stay in the neighborhood view.</p>
+            <p>该图包含 {nodes.length} 个节点，直接布局会导致浏览器卡死。</p>
+            <p className="text-xs">请缩小选择范围，或停留在邻域视图。</p>
           </div>
         </div>
       )}
@@ -235,26 +235,26 @@ export function GraphView({
       {(truncated || tooLarge) && !tooLarge && (
         <div className="absolute top-12 left-4 right-4 flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>Graph was truncated to keep the layout responsive.</span>
+          <span>为保证布局响应速度，图已被截断。</span>
         </div>
       )}
 
       <div className="absolute bottom-4 right-4 flex flex-col gap-2">
-        <Button variant="secondary" size="icon-sm" onClick={handleZoomIn} title="Zoom in">
+        <Button variant="secondary" size="icon-sm" onClick={handleZoomIn} title="放大">
           <ZoomIn className="h-4 w-4" />
         </Button>
-        <Button variant="secondary" size="icon-sm" onClick={handleZoomOut} title="Zoom out">
+        <Button variant="secondary" size="icon-sm" onClick={handleZoomOut} title="缩小">
           <ZoomOut className="h-4 w-4" />
         </Button>
-        <Button variant="secondary" size="icon-sm" onClick={handleFit} title="Fit graph">
+        <Button variant="secondary" size="icon-sm" onClick={handleFit} title="适应窗口">
           <Maximize className="h-4 w-4" />
         </Button>
       </div>
 
       <div className="absolute top-4 left-4 flex items-center gap-2 rounded-md border border-border bg-background/80 p-2 text-xs shadow-sm backdrop-blur">
         <Share2 className="h-3 w-3 text-primary" />
-        <span className="font-semibold">{variant === 'call' ? 'Call Graph' : 'Control Flow Graph'}</span>
-        <span className="text-muted-foreground">- click a node to seek</span>
+        <span className="font-semibold">{variant === 'call' ? '调用图' : '控制流图'}</span>
+        <span className="text-muted-foreground">- 点击节点跳转</span>
       </div>
     </div>
   );

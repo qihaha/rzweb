@@ -8,12 +8,12 @@ export function ShortcutsDialog() {
 
   const viewShortcuts: KeyShortcut[] = VIEW_SHORTCUTS.map((entry, index) => ({
     keys: [ALT_KEY, String(index + 1)],
-    description: `Go to ${entry.label}`,
+    description: `前往${entry.label}`,
   }));
 
   const groups: { title: string; items: KeyShortcut[] }[] = [
-    { title: 'General', items: [...GLOBAL_SHORTCUTS] },
-    { title: 'Views', items: viewShortcuts },
+    { title: '通用', items: [...GLOBAL_SHORTCUTS] },
+    { title: '视图', items: viewShortcuts },
   ];
 
   return (
@@ -22,7 +22,7 @@ export function ShortcutsDialog() {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Keyboard className="h-5 w-5 text-primary" />
-            Keyboard Shortcuts
+            键盘快捷键
           </DialogTitle>
         </DialogHeader>
 
@@ -51,7 +51,7 @@ export function ShortcutsDialog() {
         </ScrollArea>
 
         <div className="mt-6 flex justify-end">
-          <Button onClick={() => setShortcutsDialogOpen(false)}>Close</Button>
+          <Button onClick={() => setShortcutsDialogOpen(false)}>关闭</Button>
         </div>
       </DialogContent>
     </Dialog>

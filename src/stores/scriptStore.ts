@@ -19,22 +19,22 @@ const STARTER_SCRIPTS: SavedScript[] = [
   {
     id: 'starter-overview',
     name: 'overview.rz',
-    content: '# Format, sections, and function count\ni\niS\nafl~?',
+    content: '# 文件格式、节区和函数数量\ni\niS\nafl~?',
     updatedAt: 0,
   },
   {
     id: 'starter-strings',
     name: 'strings.rz',
-    content: '# Quiet list of strings\nizzq',
+    content: '# 静默列出字符串\nizzq',
     updatedAt: 0,
   },
   {
     id: 'starter-functions-js',
     name: 'list-functions.js',
     content:
-      '// JavaScript with the synchronous rz API.\n' +
+      '// 使用同步 rz API 的 JavaScript 示例\n' +
       'const fns = rz.cmdj("aflj") || [];\n' +
-      'rz.log(`Functions: ${fns.length}`);\n' +
+      'rz.log(`函数数量：${fns.length}`);\n' +
       'for (const f of fns.slice(0, 25)) {\n' +
       '  rz.log(`0x${f.offset.toString(16).padStart(8, "0")}  ${f.name}`);\n' +
       '}',
@@ -48,7 +48,7 @@ export const useScriptStore = create<ScriptState>()(
       scripts: STARTER_SCRIPTS,
 
       upsertScript: (name, content) => {
-        const trimmed = name.trim() || 'Untitled';
+        const trimmed = name.trim() || '未命名';
         const existing = get().scripts.find((s) => s.name === trimmed);
         const script: SavedScript = {
           id: existing?.id ?? randomId(),

@@ -72,9 +72,9 @@ export function StringsView({ strings, onSelect, className }: StringsViewProps) 
     if (!s.string) return;
     navigator.clipboard.writeText(s.string).then(() => {
       const preview = s.string.length > 40 ? s.string.substring(0, 40) + '...' : s.string;
-      toast.success(`Copied: ${preview}`, { duration: 1500 });
+      toast.success(`已复制：${preview}`, { duration: 1500 });
     }).catch(() => {
-      toast.error('Failed to copy');
+      toast.error('复制失败');
     });
     onSelect?.(s);
   }, [onSelect]);
@@ -102,16 +102,16 @@ export function StringsView({ strings, onSelect, className }: StringsViewProps) 
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold flex items-center gap-2 text-foreground">
             <Quote className="h-4 w-4 text-primary" />
-            Strings
+            字符串
             <Badge variant="secondary" className="ml-1 px-1.5 py-0 h-4 text-[10px]">
               {filteredStrings.length.toLocaleString()}{filter && ` / ${validStrings.length.toLocaleString()}`}
             </Badge>
           </h3>
           <div className="flex gap-1">
-            <button onClick={jumpToStart} className="p-1 hover:bg-accent rounded" title="Jump to start">
+            <button onClick={jumpToStart} className="p-1 hover:bg-accent rounded" title="跳到开头">
               <ChevronUp className="h-3 w-3" />
             </button>
-            <button onClick={jumpToEnd} className="p-1 hover:bg-accent rounded" title="Jump to end">
+            <button onClick={jumpToEnd} className="p-1 hover:bg-accent rounded" title="跳到末尾">
               <ChevronDown className="h-3 w-3" />
             </button>
           </div>
@@ -119,7 +119,7 @@ export function StringsView({ strings, onSelect, className }: StringsViewProps) 
         <div className="relative">
           <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
           <Input
-            placeholder="Search strings..."
+            placeholder="搜索字符串…"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             className="pl-8 h-8 text-xs bg-muted/20"
@@ -128,9 +128,9 @@ export function StringsView({ strings, onSelect, className }: StringsViewProps) 
       </div>
 
       <header className="flex h-7 items-center border-b border-border bg-muted/30 px-4 text-[10px] font-medium text-muted-foreground uppercase tracking-wider shrink-0 font-mono">
-        <div className="w-24">Address</div>
-        <div className="w-12">Len</div>
-        <div className="flex-1 px-4">String</div>
+        <div className="w-24">地址</div>
+        <div className="w-12">长度</div>
+        <div className="flex-1 px-4">字符串</div>
       </header>
 
       <div
@@ -159,7 +159,7 @@ export function StringsView({ strings, onSelect, className }: StringsViewProps) 
                 {s.length ?? s.size ?? 0}
               </div>
               <div className="flex-1 px-4 truncate text-foreground">
-                {s.string || '<empty>'}
+                {s.string || '<空>'}
               </div>
             </button>
           ))}
@@ -168,16 +168,16 @@ export function StringsView({ strings, onSelect, className }: StringsViewProps) 
 
       {filteredStrings.length === 0 && (
         <div className="p-8 text-center text-muted-foreground italic space-y-2">
-          <p className="text-sm">No strings found</p>
+          <p className="text-sm">未找到字符串</p>
           <p className="text-xs opacity-70">
-            {filter ? 'Try a different search term' : 'String extraction may be limited in WASM mode. Try: izz'}
+            {filter ? '尝试其他搜索词' : 'WASM 模式下字符串提取可能受限。可尝试：izz'}
           </p>
         </div>
       )}
 
       <footer className="flex h-5 items-center justify-between border-t border-border bg-muted/20 px-3 text-[9px] text-muted-foreground shrink-0">
-        <span>Viewing {Math.min(endRow - startRow, totalRows)} of {totalRows.toLocaleString()}</span>
-        <span>Row {Math.floor(scrollTop / ROW_HEIGHT) + 1}</span>
+        <span>显示 {Math.min(endRow - startRow, totalRows)} / 共 {totalRows.toLocaleString()}</span>
+        <span>第 {Math.floor(scrollTop / ROW_HEIGHT) + 1} 行</span>
       </footer>
     </div>
   );

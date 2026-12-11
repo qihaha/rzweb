@@ -8,9 +8,9 @@ import { THEMES } from '@/lib/themes';
 import { useState, useEffect } from 'react';
 
 const ANALYSIS_LEVELS = [
-  { value: 'aa', label: 'Basic (aa)', description: 'Fast analysis, basic function detection' },
-  { value: 'aaa', label: 'Full (aaa)', description: 'Recommended - full analysis with xrefs' },
-  { value: 'aaaa', label: 'Deep (aaaa)', description: 'Experimental - recursive analysis' },
+  { value: 'aa', label: '基础 (aa)', description: '快速分析，基本函数识别' },
+  { value: 'aaa', label: '完整 (aaa)', description: '推荐 - 包含交叉引用的完整分析' },
+  { value: 'aaaa', label: '深度 (aaaa)', description: '实验性 - 递归分析' },
 ];
 
 export function SettingsDialog() {
@@ -43,7 +43,7 @@ export function SettingsDialog() {
         <DialogHeader className="shrink-0 border-b border-border p-4 sm:p-6">
           <DialogTitle className="flex items-center gap-2">
             <Settings className="h-5 w-5 text-primary" />
-            Settings
+            设置
           </DialogTitle>
         </DialogHeader>
 
@@ -51,16 +51,16 @@ export function SettingsDialog() {
           <Tabs defaultValue="general" className="flex h-full w-full flex-col md:flex-row">
             <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-muted/30 p-2 md:h-full md:w-52 md:flex-col md:items-stretch md:justify-start md:overflow-visible md:border-b-0 md:border-r md:p-2">
               <TabsTrigger value="general" className="h-9 shrink-0 justify-start gap-2">
-                <Monitor className="h-4 w-4" /> General
+                <Monitor className="h-4 w-4" /> 通用
               </TabsTrigger>
               <TabsTrigger value="terminal" className="h-9 shrink-0 justify-start gap-2">
-                <Terminal className="h-4 w-4" /> Terminal
+                <Terminal className="h-4 w-4" /> 终端
               </TabsTrigger>
               <TabsTrigger value="analysis" className="h-9 shrink-0 justify-start gap-2">
-                <Sliders className="h-4 w-4" /> Analysis
+                <Sliders className="h-4 w-4" /> 分析
               </TabsTrigger>
               <TabsTrigger value="io" className="h-9 shrink-0 justify-start gap-2">
-                <Database className="h-4 w-4" /> I/O & Storage
+                <Database className="h-4 w-4" /> I/O 与存储
               </TabsTrigger>
             </TabsList>
 
@@ -69,9 +69,9 @@ export function SettingsDialog() {
                 <div className="space-y-6 p-4 sm:p-6">
                   <TabsContent value="general" className="m-0 space-y-4">
                     <section>
-                      <h4 className="text-sm font-semibold mb-1">Theme</h4>
+                      <h4 className="text-sm font-semibold mb-1">主题</h4>
                       <p className="mb-3 text-[10px] text-muted-foreground">
-                        Applies across every view, including the terminal.
+                        应用于所有视图，包括终端。
                       </p>
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                         <button
@@ -88,7 +88,7 @@ export function SettingsDialog() {
                             <Laptop className="absolute inset-0 m-auto h-4 w-4 text-muted-foreground" />
                           </div>
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium">System</span>
+                            <span className="text-xs font-medium">跟随系统</span>
                             {theme === 'system' && <Check className="h-3.5 w-3.5 text-primary" />}
                           </div>
                         </button>
@@ -124,7 +124,7 @@ export function SettingsDialog() {
                   <TabsContent value="terminal" className="m-0 space-y-4">
                     <section className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <label className="text-sm font-medium">Font Size</label>
+                        <label className="text-sm font-medium">字号</label>
                         <Select value={terminalFontSize.toString()} onValueChange={(v) => setTerminalFontSize(parseInt(v))}>
                           <SelectTrigger className="w-24 h-8 text-xs">
                             <SelectValue />
@@ -137,7 +137,7 @@ export function SettingsDialog() {
                         </Select>
                       </div>
                       <div className="flex items-center justify-between">
-                        <label className="text-sm font-medium">Scrollback Lines</label>
+                        <label className="text-sm font-medium">回滚行数</label>
                         <Select value={terminalScrollback.toString()} onValueChange={(v) => setTerminalScrollback(parseInt(v))}>
                           <SelectTrigger className="w-24 h-8 text-xs">
                             <SelectValue />
@@ -151,9 +151,9 @@ export function SettingsDialog() {
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <label className="text-sm font-medium">Autocomplete Min Chars</label>
+                          <label className="text-sm font-medium">自动补全最少字符</label>
                           <p className="text-[10px] text-muted-foreground">
-                            Live suggestions appear after this many typed characters. Tab can still request completion earlier.
+                            输入达到该字符数后显示实时建议。按 Tab 仍可提前请求补全。
                           </p>
                         </div>
                         <Select value={terminalAutocompleteMinChars.toString()} onValueChange={(v) => setTerminalAutocompleteMinChars(parseInt(v))}>
@@ -169,9 +169,9 @@ export function SettingsDialog() {
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <label className="text-sm font-medium">Max Results Returned</label>
+                          <label className="text-sm font-medium">最大返回结果数</label>
                           <p className="text-[10px] text-muted-foreground">
-                            Caps the terminal autocomplete list. Fewer matches may appear when fewer commands match what you typed.
+                            限制终端自动补全列表长度。匹配的命令较少时显示的结果也会较少。
                           </p>
                         </div>
                         <Select value={terminalAutocompleteMaxResults.toString()} onValueChange={(v) => setTerminalAutocompleteMaxResults(parseInt(v))}>
@@ -191,7 +191,7 @@ export function SettingsDialog() {
                   <TabsContent value="analysis" className="m-0 space-y-4">
                     <section className="space-y-4">
                       <div>
-                        <label className="text-sm font-medium block mb-2">Analysis Level</label>
+                        <label className="text-sm font-medium block mb-2">分析级别</label>
                         <Select value={analysisDepth.toString()} onValueChange={(v) => setAnalysisDepth(parseInt(v))}>
                           <SelectTrigger className="w-full h-10">
                             <SelectValue />
@@ -208,11 +208,11 @@ export function SettingsDialog() {
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-muted-foreground mt-2">
-                          Analysis runs when opening a binary. Higher levels take longer but detect more functions.
+                          打开二进制文件时执行分析。级别越高耗时越长，但能识别更多函数。
                         </p>
                       </div>
                       <div>
-                        <label className="text-sm font-medium block mb-2">Max Command Output</label>
+                        <label className="text-sm font-medium block mb-2">命令最大输出</label>
                         <Select value={maxOutputSizeMb.toString()} onValueChange={(v) => setMaxOutputSizeMb(parseInt(v))}>
                           <SelectTrigger className="w-full h-10">
                             <SelectValue />
@@ -226,7 +226,7 @@ export function SettingsDialog() {
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-muted-foreground mt-2">
-                          Larger values keep more output for huge binaries and long listings, but use more browser memory.
+                          数值越大，越能保留大型二进制文件和长列表的输出，但会占用更多浏览器内存。
                         </p>
                       </div>
                     </section>
@@ -236,9 +236,9 @@ export function SettingsDialog() {
                     <section className="space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <label className="text-sm font-medium">Enable I/O Cache</label>
+                          <label className="text-sm font-medium">启用 I/O 缓存</label>
                           <p className="text-[10px] text-muted-foreground">
-                            Caches file reads in memory for faster repeated access.
+                            在内存中缓存文件读取，加快重复访问。
                           </p>
                         </div>
                         <input 
@@ -250,9 +250,9 @@ export function SettingsDialog() {
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <label className="text-sm font-medium">Skip Auto-Analysis</label>
+                          <label className="text-sm font-medium">跳过自动分析</label>
                           <p className="text-[10px] text-muted-foreground">
-                            Open binaries without running analysis. Use for quick inspection.
+                            打开二进制文件时不执行分析，适合快速查看。
                           </p>
                         </div>
                         <input 
@@ -264,9 +264,9 @@ export function SettingsDialog() {
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <label className="text-sm font-medium">Show Line Numbers</label>
+                          <label className="text-sm font-medium">显示行号</label>
                           <p className="text-[10px] text-muted-foreground">
-                            Display address column in disassembly view.
+                            在反汇编视图中显示地址列。
                           </p>
                         </div>
                         <input 
@@ -279,9 +279,9 @@ export function SettingsDialog() {
                       <div className="border-t border-border pt-4">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="space-y-0.5">
-                            <label className="text-sm font-medium">Analysis Cache</label>
+                            <label className="text-sm font-medium">分析缓存</label>
                             <p className="text-[10px] text-muted-foreground">
-                              {cacheStats ? `${cacheStats.entryCount} cached ${cacheStats.entryCount === 1 ? 'binary' : 'binaries'} (${(cacheStats.totalBytes / 1024 / 1024).toFixed(1)} MB)` : 'Loading...'}
+                              {cacheStats ? `已缓存 ${cacheStats.entryCount} 个二进制文件（${(cacheStats.totalBytes / 1024 / 1024).toFixed(1)} MB）` : '加载中…'}
                             </p>
                           </div>
                           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -301,7 +301,7 @@ export function SettingsDialog() {
                                   }
                                 }}
                               >
-                                Clear Current Binary
+                                清除当前二进制文件
                               </Button>
                             )}
                             <Button
@@ -313,7 +313,7 @@ export function SettingsDialog() {
                                 setCacheStats({ entryCount: 0, totalBytes: 0, entries: [] });
                               }}
                             >
-                              <Trash2 className="h-3.5 w-3.5" /> Clear All
+                              <Trash2 className="h-3.5 w-3.5" /> 全部清除
                             </Button>
                           </div>
                         </div>
@@ -327,7 +327,7 @@ export function SettingsDialog() {
         </div>
 
         <div className="shrink-0 border-t border-border bg-muted/30 p-4 flex justify-end">
-          <Button onClick={() => setSettingsDialogOpen(false)}>Done</Button>
+          <Button onClick={() => setSettingsDialogOpen(false)}>完成</Button>
         </div>
       </DialogContent>
     </Dialog>

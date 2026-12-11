@@ -42,7 +42,7 @@ export function CallGraphView({ rizin, address, onSeek, className }: CallGraphVi
   }, [rizin, address, mode]);
 
   if (loading) {
-    return <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Building call graph...</div>;
+    return <div className="flex h-full items-center justify-center text-sm text-muted-foreground">构建调用图…</div>;
   }
 
   return (
@@ -54,7 +54,7 @@ export function CallGraphView({ rizin, address, onSeek, className }: CallGraphVi
           className="h-7 px-2"
           onClick={() => setMode('neighborhood')}
         >
-          Neighborhood
+          邻域
         </Button>
         <Button
           size="sm"
@@ -62,7 +62,7 @@ export function CallGraphView({ rizin, address, onSeek, className }: CallGraphVi
           className="h-7 px-2"
           onClick={() => setMode('global')}
         >
-          Global (capped)
+          全局（有上限）
         </Button>
       </div>
       <GraphView
@@ -73,7 +73,7 @@ export function CallGraphView({ rizin, address, onSeek, className }: CallGraphVi
         className={className}
         variant="call"
         truncated={elements.truncated}
-        emptyHint="Select a function to view callers and callees. The global program graph is never dumped in full."
+        emptyHint="选择一个函数以查看调用者和被调用者。全局程序图不会完整导出。"
       />
     </div>
   );

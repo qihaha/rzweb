@@ -34,16 +34,16 @@ export function DisassemblyView({ lines, onNavigate, onComment, onShowInHex, cla
   return (
     <div className={cn('flex flex-col h-full bg-background font-mono overflow-hidden', className)}>
       <header className="flex h-8 items-center border-b border-border bg-muted/30 px-4 text-[10px] font-medium text-muted-foreground uppercase tracking-wider shrink-0">
-        {showLineNumbers && <div className="w-24">Address</div>}
-        <div className="w-16">Bytes</div>
-        <div className="flex-1 px-2">Instruction</div>
+        {showLineNumbers && <div className="w-24">地址</div>}
+        <div className="w-16">字节</div>
+        <div className="flex-1 px-2">指令</div>
       </header>
 
       <ScrollArea className="flex-1">
         <div className="py-2" ref={scrollRef}>
           {lines.length === 0 ? (
             <div className="flex h-32 items-center justify-center text-muted-foreground italic text-sm">
-              No disassembly data loaded
+              未加载反汇编数据
             </div>
           ) : (
             lines.map((line) => (
@@ -85,7 +85,7 @@ export function DisassemblyView({ lines, onNavigate, onComment, onShowInHex, cla
                         if (e.key === 'Enter') submitComment();
                         else if (e.key === 'Escape') setEditing(null);
                       }}
-                      placeholder="Comment (empty to clear)"
+                      placeholder="注释（留空即清除）"
                       className="ml-4 inline-block h-5 w-64 text-[11px]"
                     />
                   ) : (
@@ -110,7 +110,7 @@ export function DisassemblyView({ lines, onNavigate, onComment, onShowInHex, cla
                     <button
                       onClick={(e) => { e.stopPropagation(); setEditing({ addr: line.offset, value: line.comment ?? '' }); }}
                       className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
-                      title="Comment"
+                      title="注释"
                     >
                       <MessageSquare className="h-3 w-3" />
                     </button>
@@ -119,7 +119,7 @@ export function DisassemblyView({ lines, onNavigate, onComment, onShowInHex, cla
                     <button
                       onClick={(e) => { e.stopPropagation(); onShowInHex(line.offset); }}
                       className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
-                      title="Show in hex"
+                      title="在十六进制中查看"
                     >
                       <Binary className="h-3 w-3" />
                     </button>

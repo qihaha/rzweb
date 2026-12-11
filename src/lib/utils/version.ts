@@ -42,7 +42,7 @@ async function fetchVersion(): Promise<string> {
     // Remote VERSION unreachable (offline build), report unknown rather than throw.
   }
 
-  return 'unknown';
+  return '未知';
 }
 
 export async function getRizinVersion(): Promise<string> {

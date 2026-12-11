@@ -336,7 +336,7 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
 
     const result = await rizin.patchFile(addr, value);
     if (!result.ok) {
-      toast.error(result.error ?? 'Write failed');
+      toast.error(result.error ?? '写入失败');
       return;
     }
     // Refetch the window so the patched byte shows immediately.
@@ -356,7 +356,7 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
   if (totalSize <= 0) {
     return (
       <div className={cn('flex h-full items-center justify-center bg-background text-muted-foreground', className)}>
-        No mapped data to display
+        没有可显示的映射数据
       </div>
     );
   }
@@ -365,32 +365,32 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
     <div className={cn('flex flex-col h-full bg-background font-mono overflow-hidden', className)}>
       <header className="flex h-9 items-center border-b border-border bg-muted/30 px-3 gap-3 shrink-0">
         <span className="hidden whitespace-nowrap text-[10px] font-medium text-muted-foreground sm:inline">
-          {totalSize.toLocaleString()} bytes • {totalRows.toLocaleString()} rows
+          {totalSize.toLocaleString()} 字节 • {totalRows.toLocaleString()} 行
         </span>
         <span className="hidden text-[10px] text-muted-foreground lg:inline">
-          Row {Math.floor(scrollTop / ROW_HEIGHT) + 1}
+          第 {Math.floor(scrollTop / ROW_HEIGHT) + 1} 行
         </span>
         {writeMode && (
           <span
             className="inline-flex items-center gap-1 rounded-sm bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-500"
-            title="Double-click a byte to edit"
+            title="双击字节进行编辑"
           >
             <Pencil className="h-2.5 w-2.5" />
-            Edit
+            编辑
           </span>
         )}
         <div className="hidden gap-1 md:flex">
-          <button onClick={jumpToStart} className="p-1 hover:bg-accent rounded" title="Jump to start">
+          <button onClick={jumpToStart} className="p-1 hover:bg-accent rounded" title="跳到开头">
             <ChevronUp className="h-3 w-3" />
           </button>
-          <button onClick={jumpToEnd} className="p-1 hover:bg-accent rounded" title="Jump to end">
+          <button onClick={jumpToEnd} className="p-1 hover:bg-accent rounded" title="跳到末尾">
             <ChevronDown className="h-3 w-3" />
           </button>
         </div>
         <button
           onClick={() => setShowInspector((v) => !v)}
           className={cn('rounded p-1 hover:bg-accent', showInspector && 'text-primary')}
-          title="Data inspector"
+          title="数据检查器"
         >
           <Binary className="h-3.5 w-3.5" />
         </button>
@@ -400,19 +400,19 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
             value={searchType}
             onChange={(e) => { setSearchType(e.target.value as SearchType); resetSearch(); }}
             className="h-6 rounded border border-border bg-background px-1 text-[11px]"
-            title="Search type"
+            title="搜索类型"
           >
-            <option value="hex">Hex</option>
-            <option value="string">Text</option>
-            <option value="int">Int</option>
-            <option value="float">Float</option>
+            <option value="hex">十六进制</option>
+            <option value="string">文本</option>
+            <option value="int">整数</option>
+            <option value="float">浮点</option>
           </select>
 
           {searchType === 'string' && (
             <>
               <button
                 onClick={() => { setCaseInsensitive((v) => !v); resetSearch(); }}
-                title={caseInsensitive ? 'Case-insensitive (click for case-sensitive)' : 'Case-sensitive (click to ignore case)'}
+                title={caseInsensitive ? '忽略大小写（点击切换为区分大小写）' : '区分大小写（点击切换为忽略大小写）'}
                 className={cn('h-6 rounded border px-1.5 text-[11px] font-medium', caseInsensitive ? 'border-border text-muted-foreground' : 'border-primary text-primary')}
               >
                 Aa
@@ -421,7 +421,7 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
                 value={encoding}
                 onChange={(e) => { setEncoding(e.target.value as StringEncoding); resetSearch(); }}
                 className="h-6 rounded border border-border bg-background px-1 text-[11px]"
-                title="Encoding"
+                title="编码"
               >
                 <option value="ascii">ASCII</option>
                 <option value="utf8">UTF-8</option>
@@ -440,7 +440,7 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
                   resetSearch();
                 }}
                 className="h-6 rounded border border-border bg-background px-1 text-[11px]"
-                title="Width"
+                title="宽度"
               >
                 {searchType === 'int'
                   ? [1, 2, 4, 8].map((w) => <option key={w} value={w}>{w}B</option>)
@@ -448,7 +448,7 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
               </select>
               <button
                 onClick={() => { setBigEndian((v) => !v); resetSearch(); }}
-                title={bigEndian ? 'Big-endian (click for little-endian)' : 'Little-endian (click for big-endian)'}
+                title={bigEndian ? '大端（点击切换为小端）' : '小端（点击切换为大端）'}
                 className="h-6 rounded border border-border px-1.5 text-[11px] font-medium text-muted-foreground"
               >
                 {bigEndian ? 'BE' : 'LE'}
@@ -459,7 +459,7 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
           <div className="relative flex items-center">
             <Search className="absolute left-2 h-3 w-3 text-muted-foreground" />
             <Input
-              placeholder={searchType === 'hex' ? 'deadbeef' : searchType === 'string' ? 'text…' : searchType === 'int' ? '0x1000' : '3.14'}
+              placeholder={searchType === 'hex' ? 'deadbeef' : searchType === 'string' ? '文本…' : searchType === 'int' ? '0x1000' : '3.14'}
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); resetSearch(); }}
               onKeyDown={(e) => {
@@ -471,7 +471,7 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
             />
           </div>
 
-          <button onClick={handleSearch} className="rounded p-1 hover:bg-accent" title="Search (Enter)">
+          <button onClick={handleSearch} className="rounded p-1 hover:bg-accent" title="搜索 (Enter)">
             <Search className="h-3 w-3" />
           </button>
 
@@ -481,16 +481,16 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
               <span className="whitespace-nowrap text-[10px] tabular-nums text-muted-foreground">
                 {currentSearchIndex + 1}/{searchResults.length}
               </span>
-              <button onClick={() => navigateResult(-1)} className="rounded p-0.5 hover:bg-accent" title="Previous (Shift+Enter)">
+              <button onClick={() => navigateResult(-1)} className="rounded p-0.5 hover:bg-accent" title="上一个 (Shift+Enter)">
                 <ArrowUp className="h-3 w-3" />
               </button>
-              <button onClick={() => navigateResult(1)} className="rounded p-0.5 hover:bg-accent" title="Next (Enter)">
+              <button onClick={() => navigateResult(1)} className="rounded p-0.5 hover:bg-accent" title="下一个 (Enter)">
                 <ArrowDown className="h-3 w-3" />
               </button>
             </>
           )}
           {!searching && hasSearched && searchResults.length === 0 && (
-            <span className="whitespace-nowrap text-[10px] text-muted-foreground">No matches</span>
+            <span className="whitespace-nowrap text-[10px] text-muted-foreground">无匹配</span>
           )}
         </div>
       </header>
@@ -498,8 +498,8 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
       <header className="flex h-6 items-center border-b border-border bg-muted/20 px-3 text-[9px] font-medium text-muted-foreground uppercase tracking-wider shrink-0">
-        <div className={cn(addrColClass, 'shrink-0')}>Offset</div>
-        <div className="flex-1 text-center">Hex</div>
+        <div className={cn(addrColClass, 'shrink-0')}>偏移</div>
+        <div className="flex-1 text-center">十六进制</div>
         <div className="w-36 text-center border-l border-border pl-2">ASCII</div>
       </header>
 
@@ -557,7 +557,7 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
                         key={i}
                         onClick={() => setCursor(byteAddr)}
                         onDoubleClick={() => beginEdit(byteAddr, byte)}
-                        title={writeMode && byte !== null ? 'Double-click to edit' : undefined}
+                        title={writeMode && byte !== null ? '双击编辑' : undefined}
                         className={cn(
                           'w-5 text-center text-[11px] tabular-nums cursor-pointer rounded-sm',
                           byte === null
@@ -611,11 +611,11 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
         {showInspector && inspector && (
           <aside className="w-44 shrink-0 overflow-auto border-l border-border bg-muted/20 p-2">
             <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Inspector</span>
+              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">检查器</span>
               <button
                 onClick={() => setInspectorBE((v) => !v)}
                 className="rounded border border-border px-1 text-[10px] font-medium text-muted-foreground hover:text-foreground"
-                title={inspectorBE ? 'Big-endian (click for little-endian)' : 'Little-endian (click for big-endian)'}
+                title={inspectorBE ? '大端（点击切换为小端）' : '小端（点击切换为大端）'}
               >
                 {inspectorBE ? 'BE' : 'LE'}
               </button>
@@ -635,8 +635,8 @@ export function HexView({ rizin, baseAddress, totalSize, className, writeMode = 
       </div>
 
       <footer className="flex h-5 items-center justify-between border-t border-border bg-muted/20 px-3 text-[9px] text-muted-foreground shrink-0">
-        <span>Viewing {visibleRowCount} of {totalRows.toLocaleString()} rows</span>
-        <span>Current: {formatAddress(cursor, addrBits)}</span>
+        <span>显示 {visibleRowCount} / 共 {totalRows.toLocaleString()} 行</span>
+        <span>当前：{formatAddress(cursor, addrBits)}</span>
       </footer>
     </div>
   );
