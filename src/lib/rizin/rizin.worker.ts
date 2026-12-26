@@ -177,7 +177,7 @@ async function dispatch(active: RizinSession, request: RizinRequest): Promise<Ri
     case 'getCallGraph':
       return { graph: active.getCallGraph(request.address, request.mode) };
     case 'getDecompilation':
-      return active.getDecompilation(request.address);
+      return active.getDecompilationAsync(request.address);
     case 'exportProject':
       return { data: await active.exportProject() };
     case 'importProject':

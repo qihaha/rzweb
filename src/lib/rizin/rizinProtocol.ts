@@ -1,4 +1,10 @@
-import type { AnalysisJob, DecompilerEngine, FunctionBriefing, FunctionSummary, Paginated } from '../context/types';
+import type {
+  AnalysisJob,
+  DecompilationResult,
+  FunctionBriefing,
+  FunctionSummary,
+  Paginated,
+} from '../context/types';
 
 export interface RizinFile {
   name: string;
@@ -152,7 +158,7 @@ export interface RizinResultMap {
   readMemory: { bytes: Uint8Array };
   getXrefs: { xrefs: XrefsResult };
   getCallGraph: { graph: CallGraphResult };
-  getDecompilation: { code: string; pseudo: boolean; engine: DecompilerEngine };
+  getDecompilation: DecompilationResult;
   exportProject: { data: Uint8Array };
   importProject: {
     analysis: AnalysisData | null;

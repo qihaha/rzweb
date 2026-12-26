@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { FileCode2, Copy, Check } from 'lucide-react';
+import { FileCode2, Copy, Check, TriangleAlert } from 'lucide-react';
 import type { RizinInstance } from '@/lib/rizin';
+import type { DecompilerFallbackReason } from '@/lib/context/types';
 
 interface DecompilerViewProps {
   rizin: RizinInstance;
@@ -30,7 +31,7 @@ function highlightLine(line: string, lineKey: number): ReactNode[] {
     if (ws) {
       parts.push(text);
     } else if (comment) {
-      parts.push(<span key={`${lineKey}-${token}`} className="italic text-muted-foreground">{text}</span>);
+      parts.push(<span key={`${lineKey}-${token}`} className="italic text-slate-400">{text}</span>);
     } else if (str) {
       parts.push(<span key={`${lineKey}-${token}`} className="text-emerald-400">{text}</span>);
     } else if (num) {
@@ -49,6 +50,7 @@ export function DecompilerView({ rizin, address, functionName, className }: Deco
   const [code, setCode] = useState('');
   const [pseudo, setPseudo] = useState(false);
   const [engine, setEngine] = useState('');
+  const [fallbackReason, setFallbackReason] = useState<DecompilerFallbackReason>('');
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const requestRef = useRef(0);
@@ -68,9 +70,13 @@ export function DecompilerView({ rizin, address, functionName, className }: Deco
         setCode(result.code.trim());
         setPseudo(result.pseudo);
         setEngine(result.engine || (result.pseudo ? 'pseudo' : ''));
+        setFallbackReason(result.fallbackReason || '');
       })
       .catch(() => {
-        if (requestId === requestRef.current) setCode('');
+        if (requestId === requestRef.current) {
+          setCode('');
+          setFallbackReason('');
+        }
       })
       .finally(() => {
         if (requestId === requestRef.current) setLoading(false);
@@ -97,22 +103,30 @@ export function DecompilerView({ rizin, address, functionName, className }: Deco
   }
 
   const lines = code ? code.split('\n') : [];
+  const fallbackMessage =
+    fallbackReason === 'no-engine'
+      ? '当前构建没有可用的反编译器。以下内容是 pdf 生成的伪代码反汇编，并非真正的反编译结果。'
+      : fallbackReason === 'command-failed'
+        ? '反编译命令存在，但执行失败。以下内容是 pdf 生成的伪代码反汇编。'
+        : '反编译命令没有产生可用输出。以下内容是 pdf 生成的伪代码反汇编。';
 
   return (
     <div className={cn('flex h-full flex-col', className)}>
-      <div className="flex items-center gap-2 border-b border-border bg-muted/30 px-3 py-2">
-        <FileCode2 className="h-3.5 w-3.5 text-muted-foreground" />
-        <span className="font-mono text-xs text-muted-foreground">
-          {pseudo ? '伪代码' : '反编译器'}{functionName ? ` - ${functionName}` : ''}
+      <div className="flex items-center gap-2 border-b border-slate-700 bg-slate-900 px-3 py-2">
+        <FileCode2 className="h-3.5 w-3.5 text-slate-300" />
+        <span className="font-mono text-xs text-slate-100">
+          {pseudo ? '伪代码反汇编' : '反编译器'}{functionName ? ` - ${functionName}` : ''}
         </span>
         {engine ? (
           <span
             title={
               engine === 'pseudo'
-                ? '此构建没有原生反编译插件，当前显示带伪代码注释的反汇编。'
-                : `反编译命令：${engine}`
+                ? fallbackMessage
+                : engine === 'kuna'
+                  ? 'Kuna（Ghidra 系）本地反编译器'
+                  : `反编译命令：${engine}`
             }
-            className="rounded border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground"
+            className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-200"
           >
             {engine}
           </span>
@@ -122,18 +136,25 @@ export function DecompilerView({ rizin, address, functionName, className }: Deco
           onClick={handleCopy}
           disabled={!code}
           title="复制反编译代码"
-          className="ml-auto flex items-center gap-1 rounded px-2 py-0.5 text-[10px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
+          className="ml-auto flex items-center gap-1 rounded px-2 py-0.5 text-[10px] text-slate-300 transition-colors hover:bg-slate-800 hover:text-white disabled:opacity-40"
         >
           {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
           {copied ? '已复制' : '复制'}
         </button>
       </div>
 
+      {pseudo ? (
+        <div className="flex items-start gap-2 border-b border-amber-500/20 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
+          <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>{fallbackMessage}</span>
+        </div>
+      ) : null}
+
       <div className="flex-1 overflow-auto bg-[#0f172a]">
         {loading && lines.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-sm text-muted-foreground">反编译中…</div>
+          <div className="flex h-full items-center justify-center text-sm text-slate-400">反编译中…</div>
         ) : lines.length === 0 ? (
-          <div className="flex h-full items-center justify-center px-4 text-center text-sm text-muted-foreground">
+          <div className="flex h-full items-center justify-center px-4 text-center text-sm text-slate-400">
             此函数没有可用输出。
           </div>
         ) : (

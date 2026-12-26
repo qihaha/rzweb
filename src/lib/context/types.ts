@@ -2,7 +2,16 @@ export type ContextJobStatus = 'idle' | 'analyzing' | 'failed';
 
 export type RevisionReason = 'open' | 'analysis' | 'edits' | 'manual' | 'park';
 
-export type DecompilerEngine = 'pdg' | 'pdd' | 'pdc' | 'pseudo' | '';
+export type DecompilerEngine = 'kuna' | 'pdg' | 'pdd' | 'pdc' | 'pseudo' | '';
+
+export type DecompilerFallbackReason = 'no-engine' | 'command-failed' | 'empty-output' | '';
+
+export interface DecompilationResult {
+  code: string;
+  pseudo: boolean;
+  engine: DecompilerEngine;
+  fallbackReason: DecompilerFallbackReason;
+}
 
 export interface AnalysisJob {
   id: string;

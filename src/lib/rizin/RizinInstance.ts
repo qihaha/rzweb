@@ -19,7 +19,13 @@ import type {
   CallGraphResult,
   XrefsResult,
 } from './rizinProtocol';
-import type { AnalysisJob, DecompilerEngine, FunctionBriefing, FunctionSummary, Paginated } from '../context/types';
+import type {
+  AnalysisJob,
+  DecompilationResult,
+  FunctionBriefing,
+  FunctionSummary,
+  Paginated,
+} from '../context/types';
 
 export type {
   AnalysisData,
@@ -147,9 +153,14 @@ export class RizinInstance {
     return result.graph;
   }
 
-  async getDecompilation(address: number): Promise<{ code: string; pseudo: boolean; engine: DecompilerEngine }> {
+  async getDecompilation(address: number): Promise<DecompilationResult> {
     const result = await this.send<'getDecompilation'>({ id: ++this.nextId, method: 'getDecompilation', address });
-    return { code: result.code, pseudo: result.pseudo, engine: result.engine };
+    return {
+      code: result.code,
+      pseudo: result.pseudo,
+      engine: result.engine,
+      fallbackReason: result.fallbackReason,
+    };
   }
 
   async exportProject(): Promise<Uint8Array> {

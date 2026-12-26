@@ -25,6 +25,12 @@ import { decodeProjectBundle, encodeProjectBundle } from './projectBundle';
 import { findFunctionAt, toNumber as parseNum, XREF_OPCODE_ENRICH_LIMIT, type FunctionLike } from './analysisModel';
 import { buildCallGraphFromAgc, buildCallGraphFromFunctions } from './graphs';
 import {
+  DECOMPILER_COMMANDS,
+  validateDecompilerOutput,
+  type DecompilerCommand,
+} from './decompiler';
+import { decompileWithKuna } from './kunaDecompiler';
+import {
   assembleFunctionXrefs,
   assembleInstructionXrefs,
   emptyXrefs,
@@ -33,7 +39,14 @@ import {
 } from './xrefs';
 import { assembleFunctionBriefing, mapFunctionSummary, stringsInFunctionBounds } from '../context/briefing';
 import { filterByQuery, paginate } from '../context/pagination';
-import type { AnalysisJob, DecompilerEngine, FunctionBriefing, FunctionSummary, Paginated } from '../context/types';
+import type {
+  AnalysisJob,
+  DecompilationResult,
+  DecompilerFallbackReason,
+  FunctionBriefing,
+  FunctionSummary,
+  Paginated,
+} from '../context/types';
 import { commitRevision, getCurrentRzdb, updateContext } from './contextStore';
 
 interface CommandQueueItem {
@@ -61,6 +74,8 @@ interface RunCommandResult {
   output: string;
   truncated: boolean;
   durationMs: number;
+  diagnostic: string;
+  failed: boolean;
 }
 
 interface DataLoadResult {
@@ -329,9 +344,9 @@ export class RizinSession {
   // Stderr from the most recent user (terminal) command only. Captured before the
   // background refresh runs so the terminal never shows other commands' errors.
   private lastCommandStderr = '';
-  // Decompiler command this build exposes, resolved once from the command
-  // catalog: null = not yet looked up, '' = none shipped, otherwise the command.
-  private decompilerCmd: string | null = null;
+  // A command is cached only after it has produced usable decompiler output.
+  // Catalog entries alone are not proof that the plugin initialized correctly.
+  private decompilerCmd: DecompilerCommand | null = null;
   private currentJob: AnalysisJob | null = null;
   private analysisCancelRequested = false;
   private hasApplyProject = false;
@@ -547,7 +562,8 @@ export class RizinSession {
   private finalizeOutput(
     rawOutput: string,
     options: RunCommandOptions = {},
-    startedAt: number
+    startedAt: number,
+    commandState: { diagnostic?: string; failed?: boolean } = {}
   ): RunCommandResult {
     const maxOutputBytes = Math.max(options.maxOutputBytes ?? this.runtimeConfig.maxOutputBytes, 1024);
     let output = rawOutput;
@@ -573,12 +589,14 @@ export class RizinSession {
       output,
       truncated,
       durationMs: Date.now() - startedAt,
+      diagnostic: commandState.diagnostic ?? '',
+      failed: commandState.failed ?? false,
     };
   }
 
   private runNativeCommand(command: string, options: RunCommandOptions = {}): RunCommandResult {
     if (!this.nativeApi || this.nativeSessionId == null) {
-      return { output: '', truncated: false, durationMs: 0 };
+      return { output: '', truncated: false, durationMs: 0, diagnostic: '', failed: true };
     }
 
     // Reset per-command so getLastStderr()/snapshot reflect only this command and
@@ -590,18 +608,23 @@ export class RizinSession {
 
     try {
       const output = this.nativeApi.command(this.nativeSessionId, command) ?? '';
-      return this.finalizeOutput(this.cleanText(output), options, startedAt);
+      return this.finalizeOutput(this.cleanText(output), options, startedAt, {
+        diagnostic: this.stderrBuffer.join('\n'),
+      });
     } catch (error) {
-      const detail = this.getNativeLastError();
+      const detail =
+        this.getNativeLastError() ||
+        this.stderrBuffer.join('\n') ||
+        (error instanceof Error ? error.message : String(error));
       if (!options.suppressNotice) {
         this.emitNotice({
           severity: 'error',
           code: 'native-command-failed',
           message: options.commandLabel || '命令执行失败。',
-          detail: detail || (error instanceof Error ? error.message : String(error)),
+          detail,
         });
       }
-      return this.finalizeOutput('', options, startedAt);
+      return this.finalizeOutput('', options, startedAt, { diagnostic: detail, failed: true });
     }
   }
 
@@ -611,7 +634,7 @@ export class RizinSession {
     }
 
     if (!this.filePath) {
-      return { output: '', truncated: false, durationMs: 0 };
+      return { output: '', truncated: false, durationMs: 0, diagnostic: '', failed: true };
     }
 
     return this.runCommand(command, this.filePath, options);
@@ -1350,6 +1373,8 @@ export class RizinSession {
       output: this.stdoutBuffer.join('\n'),
       truncated: this.stdoutBuffer.includes(`[output truncated at ${formatBytes(maxOutputBytes)}]`),
       durationMs: Date.now() - startedAt,
+      diagnostic: this.stderrBuffer.join('\n'),
+      failed: false,
     };
   }
 
@@ -2389,35 +2414,68 @@ export class RizinSession {
     return fromAflj;
   }
 
-  // Renders the function at `address`. Uses a real decompiler plugin (pdg from
-  // rz-ghidra, pdd from jsdec, or pdc) when the build ships one, else falls back
-  // to Rizin's pseudo-disassembly so the view is never empty. The `pseudo` flag
-  // lets the UI label fallback output.
-  getDecompilation(address: number): { code: string; pseudo: boolean; engine: DecompilerEngine } {
-    if (!this._isOpen) return { code: '', pseudo: false, engine: '' };
-    const addr = `0x${Math.max(0, Math.floor(address)).toString(16)}`;
+  // Renders the function at `address`. A command must exist in this build and
+  // then produce valid output before it is cached as the active decompiler. If
+  // no engine works, use Rizin's pseudo-disassembly and report why it fell back.
+  async getDecompilationAsync(address: number): Promise<DecompilationResult> {
+    if (this._isOpen && this.fileImage && address > 0) {
+      const code = await decompileWithKuna(this.fileImage, address);
+      if (code) {
+        return { code, pseudo: false, engine: 'kuna', fallbackReason: '' };
+      }
+    }
+    return this.getDecompilation(address);
+  }
 
-    const cmd = this.resolveDecompilerCommand();
-    if (cmd) {
+  getDecompilation(address: number): DecompilationResult {
+    if (!this._isOpen) {
+      return { code: '', pseudo: false, engine: '', fallbackReason: '' };
+    }
+    const addr = `0x${Math.max(0, Math.floor(address)).toString(16)}`;
+    const catalog = this.getCommandCatalog();
+    const attempted = new Set<DecompilerCommand>();
+    let sawAvailableCommand = false;
+    let lastFailure: Exclude<DecompilerFallbackReason, '' | 'no-engine'> = 'empty-output';
+
+    const attempt = (cmd: DecompilerCommand): DecompilationResult | null => {
+      attempted.add(cmd);
+      sawAvailableCommand = true;
       const result = this.runSessionCommand(`${cmd} @ ${addr}`, {
         context: 'command',
         commandLabel: '反编译',
         suppressNotice: true,
       });
-      const code = this.stripAnsi(result.output).trim();
-      if (code) return { code, pseudo: false, engine: cmd as DecompilerEngine };
+      const validation = validateDecompilerOutput(
+        this.stripAnsi(result.output),
+        this.stripAnsi(result.diagnostic),
+        result.failed
+      );
+      if (!validation.ok) {
+        lastFailure = validation.reason;
+        return null;
+      }
+      this.decompilerCmd = cmd;
+      return { code: validation.code, pseudo: false, engine: cmd, fallbackReason: '' };
+    };
+
+    if (this.decompilerCmd) {
+      const cached = attempt(this.decompilerCmd);
+      if (cached) return cached;
+      this.decompilerCmd = null;
     }
 
-    return { code: this.getPseudocode(addr), pseudo: true, engine: 'pseudo' };
-  }
+    for (const cmd of DECOMPILER_COMMANDS) {
+      if (attempted.has(cmd) || !catalog[cmd]) continue;
+      const decompiled = attempt(cmd);
+      if (decompiled) return decompiled;
+    }
 
-  // The command catalog is authoritative, so this resolves to a real decompiler
-  // the moment a build adds one. Cached: null = unresolved, '' = none shipped.
-  private resolveDecompilerCommand(): string | null {
-    if (this.decompilerCmd !== null) return this.decompilerCmd || null;
-    const catalog = this.getCommandCatalog();
-    this.decompilerCmd = ['pdg', 'pdd', 'pdc'].find(cmd => Boolean(catalog[cmd])) ?? '';
-    return this.decompilerCmd || null;
+    return {
+      code: this.getPseudocode(addr),
+      pseudo: true,
+      engine: 'pseudo',
+      fallbackReason: sawAvailableCommand ? lastFailure : 'no-engine',
+    };
   }
 
   // Rizin's pseudo-disassembly rendered as clean C-like statements (e.g.

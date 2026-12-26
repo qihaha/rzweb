@@ -5,6 +5,7 @@
   "description": "Browser-based reverse engineering interface for Rizin",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/prepare-dev-wasm.cjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",

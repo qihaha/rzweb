@@ -10,7 +10,7 @@ RzWeb is a browser UI for [Rizin](https://rizin.re) compiled to WebAssembly. You
 
 Each open binary is a context. Artifact bytes, a current `.rzdb`, and a short revision history live in IndexedDB. Home can resume a hash or start a new context on the same file. One tab is one worker. Close the tab and that core dies.
 
-The WASM build comes from [rzwasi](https://github.com/IndAlok/rzwasi). Stock Pages WASM has no jsdec or rz-ghidra. Decompiler view uses `pdg`, `pdd`, or `pdc` when the build ships one, otherwise `pdf` with `asm.pseudo`.
+The Rizin WASM build comes from [rzwasi](https://github.com/IndAlok/rzwasi). The decompiler first uses [Kuna](https://github.com/Noelo-Lab/kuna), a Ghidra-derived decompiler compiled to WASM, then falls back to the self-hosted jsdec `pdd` engine. If neither is available, the view explicitly labels its `pdf` + `asm.pseudo` fallback instead of presenting it as compiled code.
 
 An MCP server lives in [`mcp/`](mcp/). Same wasm, contexts on disk. Point any MCP client at it. See that folder.
 
@@ -92,7 +92,38 @@ Files stay on the device. WebAssembly memory and IndexedDB only. Nothing is uplo
 - One `RzCore` per live context. That worker cannot take other commands until `aaa` returns.
 - Cancel works between stages (`aa` then `aaa`/`aaaa`). Not mid-command.
 - Restore needs `rzweb_apply_project` in the wasm you load. Older dists fall back to `Po` and show a notice.
-- jsdec is an opt-in rzwasi build. Point `VITE_WASM_BASE_URL` at that dist. Do not make it the default Pages build.
+- jsdec is an opt-in rzwasi build. Run the `Build jsdec WASM` workflow and publish a `wasm-v*` release before deploying with `build.sh`.
+
+## True decompilation
+
+The first decompilation request loads Kuna's WASM runtime and architecture specs
+from the static `decompile.run` distribution, verifies the pinned WASM SHA-256
+build ID, and runs it in the existing analysis Worker. The binary stays in the
+browser Worker's virtual filesystem; only runtime/spec assets are downloaded.
+Kuna's structured C output is tagged `kuna`. If Kuna cannot load or does not
+support a target, the existing `pdd → pdg → pdc` path is used.
+
+Set `VITE_KUNA_BASE_URL` to host the same Kuna static distribution yourself.
+
+The production build script downloads the pinned `wasm-v1` release into
+`public/wasm/wasm-v1` and embeds that versioned URL at build time. The same
+directory contains the Emscripten glue, WASM binary, and version metadata, so
+long-lived immutable caching cannot mix artifacts from different releases.
+
+To refresh the engine:
+
+1. Update `RZWASI_COMMIT`, `RIZIN_VERSION`, and `JSDEC_VERSION` in
+   `.github/workflows/wasm.yml`.
+2. Run **Build jsdec WASM**. The workflow boots the resulting module and fails
+   unless its runtime command catalog exposes `pdd`.
+3. Push a new tag such as `wasm-v2`; the workflow publishes the archive and
+   checksum to that release.
+4. Update `WASM_RELEASE` and the pinned `RZWASI_BUNDLE_SHA256` value used by the
+   production build.
+
+Set `VITE_WASM_BASE_URL` to override the self-hosted bundle. This is useful for
+a local emulator or a separately hosted immutable distribution. Do not point a
+production build at the mutable rzwasi Pages branch.
 
 ## Manual checks
 
@@ -127,7 +158,16 @@ npm install
 npm run dev
 ```
 
-`node -v` must print v22. Open http://localhost:3000. Default wasm is the GitHub Pages rzwasi build. Leave `VITE_WASM_BASE_URL` unset unless you are testing a local dist.
+`node -v` must print v22. Open http://localhost:3000.
+
+`npm run dev` first runs `scripts/prepare-dev-wasm.cjs`. It downloads the pinned
+`wasm-v1` jsdec archive into `public/wasm/wasm-v1`, starts the WASM runtime, and
+verifies that the native RzWeb session exposes `pdd`. The development server
+then uses `/wasm/wasm-v1` through `.env.development`.
+
+Set `RZWASI_BUNDLE_URL` to download from another verified archive. Set
+`VITE_WASM_BASE_URL` only when the target directory already contains a complete
+WASM distribution.
 
 ## Community
 

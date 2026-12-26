@@ -4,5 +4,6 @@ dist/
 *.wasm
 .vercel
 public/rizin.js
+public/wasm/
 public/coi-serviceworker.min.js
 .agents/mcp_config.json

@@ -1029,7 +1029,7 @@ export default function AnalysisPage() {
           )}
 
           <Panel id="main">
-            <div className="h-full relative bg-[#0f172a]">
+            <div className="h-full relative bg-background">
               {(!analysisReady || isLoading) && sessionReady && (
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/80">
                   <p className="text-sm text-muted-foreground">正在打开此二进制文件…</p>
